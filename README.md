@@ -2,7 +2,7 @@
 
 > **Interactive Engineering Lab & Visual Reference** — Companion playground for Issue #04 of *The 1% Engineer* technical writing series by **Manuth Lakdiw**.
 
-[![Live Playground](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2563eb?style=for-the-badge)](https://the-1-percent-engineer.github.io/optical-geometry))
+[![Live Playground](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2563eb?style=for-the-badge)](https://the-1-percent-engineer.github.io/optical-geometry)
 [![Series](https://img.shields.io/badge/Series-The_1%25_Engineer_%2304-0f172a?style=for-the-badge)](https://www.linkedin.com/in/manuthlakdiw/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero_(Vanilla_HTML%2FCSS%2FJS)-16a34a?style=for-the-badge)](#architecture--tech-stack)
 
