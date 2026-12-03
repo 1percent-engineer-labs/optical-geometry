@@ -1,0 +1,2938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The 1% Engineer #04: Optical Geometry vs. Mathematical Geometry — Manuth Lakdiw</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-sub: #F1F5F9;
+      --grid-line: #E2E8F0;
+      --border-crisp: #CBD5E1;
+      --border-soft: #E2E8F0;
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --blue-primary: #2563EB;
+      --blue-soft: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --rose-math: #E11D48;
+      --rose-soft: #FFF1F2;
+      --rose-border: #FECDD3;
+      --emerald-opt: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --amber-warn: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink-primary);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Sticky DevTools Inspector Bar */
+    .devtools-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-crisp);
+      box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .series-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .series-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #38BDF8;
+    }
+
+    .author-pill {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Toggle Switch */
+    .guides-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--rose-soft);
+      border: 1px dashed var(--rose-math);
+      color: var(--rose-math);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .guides-switch.off {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-crisp);
+      color: var(--ink-secondary);
+    }
+
+    .guides-switch input {
+      accent-color: var(--rose-math);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .btn-reset {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-crisp);
+      color: var(--ink-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      background: var(--bg-sub);
+      border-color: var(--ink-muted);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 32px 24px 72px;
+      }
+    }
+
+    /* Editorial Masthead */
+    .masthead {
+      background: var(--bg-card);
+      border: 1px solid var(--border-crisp);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .masthead {
+        padding: 32px 36px;
+      }
+    }
+
+    .masthead::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--rose-math) 0%, var(--blue-primary) 50%, var(--emerald-opt) 100%);
+    }
+
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .masthead-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue-primary);
+    }
+
+    .masthead-title {
+      font-size: clamp(1.65rem, 3.3vw, 2.55rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .masthead-subtitle {
+      margin-top: 10px;
+      font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+      color: var(--ink-secondary);
+      max-width: 820px;
+    }
+
+    .legend-bar {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-crisp);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .swatch-rose {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed var(--rose-math);
+    }
+
+    .swatch-blue {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--blue-primary);
+    }
+
+    .swatch-emerald {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--emerald-opt);
+    }
+
+    .swatch-amber {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--amber-warn);
+    }
+
+    /* Navigation & View Mode Bar */
+    .nav-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-crisp);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 960px) {
+      .nav-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .tab-scroller {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    @media (min-width: 960px) {
+      .tab-scroller {
+        padding-bottom: 0;
+      }
+    }
+
+    .nav-pill {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--bg-sub);
+      color: var(--ink-primary);
+    }
+
+    .nav-pill.active {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: var(--blue-primary);
+    }
+
+    .view-toggle-group {
+      display: inline-flex;
+      background: var(--bg-sub);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border-crisp);
+      align-self: flex-start;
+      shrink: 0;
+    }
+
+    .view-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .view-btn.active {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Lab Cards Stack */
+    .labs-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .lab-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-crisp);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      scroll-margin-top: 76px;
+    }
+
+    @media (min-width: 768px) {
+      .lab-card {
+        padding: 28px;
+      }
+    }
+
+    .lab-card.hidden-by-focus {
+      display: none;
+    }
+
+    .lab-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    @media (min-width: 768px) {
+      .lab-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .lab-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue-primary);
+    }
+
+    .lab-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      align-self: flex-start;
+    }
+
+    @media (min-width: 768px) {
+      .status-pill {
+        align-self: center;
+      }
+    }
+
+    .pill-rose {
+      background: var(--rose-soft);
+      color: var(--rose-math);
+      border: 1px solid var(--rose-border);
+    }
+
+    .pill-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald-opt);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .pill-blue {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      border: 1px solid var(--blue-border);
+    }
+
+    .pill-amber {
+      background: var(--amber-soft);
+      color: var(--amber-warn);
+      border: 1px solid var(--amber-border);
+    }
+
+    /* Lab Grid Layout */
+    .lab-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .lab-body {
+        grid-template-columns: 1.15fr 1fr;
+      }
+    }
+
+    /* Blueprint Stage Box */
+    .blueprint-stage {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      background-color: #FAFCFF;
+      background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--border-crisp);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .stage-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      background-color: #FAFCFF;
+      border: 1px solid var(--border-crisp);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .stage-canvas-wrap {
+        height: 380px;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-corner-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 10;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-crisp);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .stage-corner-readout {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--blue-border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue-primary);
+    }
+
+    /* Controls Column */
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .explanation-card {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .explanation-card strong {
+      color: var(--ink-primary);
+    }
+
+    .control-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border-crisp);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .slider-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue-primary);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--blue-primary);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--blue-primary);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+      cursor: pointer;
+    }
+
+    .tick-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Preset Buttons */
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .btn-grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .preset-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-crisp);
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-sub);
+    }
+
+    .preset-btn.active-rose {
+      background: var(--rose-soft);
+      border-color: var(--rose-math);
+      color: var(--rose-math);
+    }
+
+    .preset-btn.active-emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-opt);
+      color: var(--emerald-opt);
+    }
+
+    .preset-btn.active-blue {
+      background: var(--blue-soft);
+      border-color: var(--blue-primary);
+      color: var(--blue-primary);
+    }
+
+    .preset-btn.active-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-warn);
+      color: var(--amber-warn);
+    }
+
+    /* Code Snippet Card */
+    .code-card {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid #1E293B;
+    }
+
+    .code-card pre {
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #7DD3FC;
+    }
+
+    .copy-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: #1E293B;
+      border: 1px solid #334155;
+      color: #F8FAFC;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      shrink: 0;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: #334155;
+    }
+
+    /* Global Guides Visibility Class */
+    body.hide-devtools-guides .devtools-guide {
+      display: none !important;
+    }
+
+    /* Lab 02 Meter Bar */
+    .meter-track {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--emerald-opt);
+      border-radius: 999px;
+      transition: width 0.12s ease, background-color 0.12s ease;
+    }
+
+    /* Lab 06 Hatched Descender Pattern */
+    .descender-hatch {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(225, 29, 72, 0.16),
+        rgba(225, 29, 72, 0.16) 5px,
+        rgba(225, 29, 72, 0.05) 5px,
+        rgba(225, 29, 72, 0.05) 10px
+      );
+      border-top: 1.5px dashed var(--rose-math);
+    }
+
+    /* Checklist Section */
+    .checklist-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-crisp);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      margin-top: 28px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-page);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .check-item:hover {
+      border-color: var(--blue-border);
+      background: var(--blue-soft);
+    }
+
+    .check-item.checked {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--emerald-opt);
+      cursor: pointer;
+      shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Global DevTools Inspector Bar -->
+  <header class="devtools-topbar">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <span class="series-badge mono">
+          <span class="series-dot"></span>
+          THE 1% ENGINEER · ISSUE #04
+        </span>
+        <span class="author-pill">By Manuth Lakdiw</span>
+      </div>
+
+      <div class="topbar-controls">
+        <label id="global-guides-label" class="guides-switch" title="Toggle red/blue bounding boxes, crosshairs, and laser guides across all 8 labs">
+          <input id="global-guides-toggle" type="checkbox" checked />
+          <span>DevTools Bounding Box &amp; Dashed Guides</span>
+        </label>
+        <button id="reset-all-btn" type="button" class="btn-reset mono">Reset All Labs</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Editorial Masthead (Zero Raster Cover Images) -->
+    <section class="masthead">
+      <div class="masthead-meta">
+        <span class="masthead-kicker mono">Interactive Engineering Playground · UI/UX Geometry</span>
+        <span class="mono" style="font-size: 12px; color: var(--ink-muted);">8 Live Labs · CSS &amp; SVG Inspector</span>
+      </div>
+      <h1 class="masthead-title">The 1% Engineer #04: Optical Geometry vs. Mathematical Geometry</h1>
+      <p class="masthead-subtitle">
+        Why Your “Centered” UI Still Looks Broken — Interactive Engineering Playground. Toggle the DevTools guides above or interact with each lab to compare exact browser box math against human visual weight perception.
+      </p>
+
+      <div class="legend-bar mono">
+        <span class="legend-item"><span class="swatch-rose"></span> Math Bounding Box &amp; Laser Guides</span>
+        <span class="legend-item"><span class="swatch-blue"></span> Primary Element / Controls</span>
+        <span class="legend-item"><span class="swatch-emerald"></span> Optical Centroid / Balanced Fix</span>
+        <span class="legend-item"><span class="swatch-amber"></span> Edge-Case / Metric Warning</span>
+      </div>
+    </section>
+
+    <!-- Navigation & View Mode Switcher -->
+    <nav class="nav-bar" aria-label="Interactive Lab Navigation">
+      <div class="tab-scroller" id="lab-nav-pills">
+        <button class="nav-pill active" data-target="lab-1">01. Play Centering</button>
+        <button class="nav-pill" data-target="lab-2">02. Visual Weight</button>
+        <button class="nav-pill" data-target="lab-3">03. Concentric Radius</button>
+        <button class="nav-pill" data-target="lab-4">04. Type Overshoot</button>
+        <button class="nav-pill" data-target="lab-5">05. Optical Margin</button>
+        <button class="nav-pill" data-target="lab-6">06. Vertical Text</button>
+        <button class="nav-pill" data-target="lab-7">07. Squircles (G2)</button>
+        <button class="nav-pill" data-target="lab-8">08. Stroke Thickness</button>
+      </div>
+
+      <div class="view-toggle-group" role="group" aria-label="View Mode">
+        <button id="view-all-btn" type="button" class="view-btn active">All Labs View</button>
+        <button id="view-single-btn" type="button" class="view-btn">Single Lab Focus</button>
+      </div>
+    </nav>
+
+    <!-- =======================================================================
+         ALL 8 INTERACTIVE LABS
+    ======================================================================== -->
+    <main class="labs-stack" id="labs-container">
+
+      <!-- =====================================================================
+           LAB 01: OPTICAL CENTERING (THE PLAY BUTTON ILLUSION)
+      ====================================================================== -->
+      <article class="lab-card" id="lab-1">
+        <div class="lab-header">
+          <div>
+            <div class="lab-tag mono">Lab 01 · Geometric Centroid (1/3 vs 1/2)</div>
+            <h2 class="lab-title">Optical Centering (The Play Button Illusion)</h2>
+          </div>
+          <span id="l1-status" class="status-pill pill-rose mono">Math Center (0em) · Looks Left-Heavy</span>
+        </div>
+
+        <div class="lab-body">
+          <!-- Interactive Stage -->
+          <div class="blueprint-stage" style="min-height: 340px;">
+            <span class="stage-corner-badge mono">CSS Flexbox + SVG viewBox</span>
+            <span id="l1-readout-pill" class="stage-corner-readout mono">offset: 0.00em (0.0px)</span>
+
+            <!-- Circular Play Button -->
+            <div class="relative" style="position: relative; display: flex; align-items: center; justify-content: center; margin: 18px 0;">
+              <div id="l1-button"
+                style="width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, #2563EB, #1D4ED8); box-shadow: 0 14px 28px -8px rgba(37, 99, 235, 0.45); display: flex; align-items: center; justify-content: center; position: relative; transition: width 0.1s ease, height 0.1s ease;">
+
+                <!-- DevTools Vertical Circle Center Laser (1/2) -->
+                <div class="devtools-guide" style="position: absolute; top: -24px; bottom: -24px; left: 50%; width: 0; border-left: 1.5px dashed #E11D48; z-index: 15; pointer-events: none;">
+                  <span class="mono" style="position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; color: #E11D48; background: #FFF1F2; padding: 1px 5px; border-radius: 4px; border: 1px solid #FECDD3; white-space: nowrap;">
+                    Circle Center (1/2)
+                  </span>
+                </div>
+
+                <!-- DevTools Horizontal Midline -->
+                <div class="devtools-guide" style="position: absolute; left: -20px; right: -20px; top: 50%; height: 0; border-top: 1px dashed rgba(225, 29, 72, 0.45); pointer-events: none;"></div>
+
+                <!-- Triangle Icon Container -->
+                <div id="l1-icon-wrap" style="position: relative; display: inline-flex; align-items: center; justify-content: center; transform: translateX(0em);">
+                  <!-- DevTools Rectangular Bounding Box -->
+                  <div class="devtools-guide" style="position: absolute; inset: 0; border: 1.5px dashed #E11D48; background: rgba(225, 29, 72, 0.08); pointer-events: none;"></div>
+
+                  <!-- DevTools Triangle True Centroid Line (1/3 from flat left edge) -->
+                  <div id="l1-centroid-line" class="devtools-guide" style="position: absolute; top: -14px; bottom: -14px; left: 33.33%; width: 0; border-left: 1.5px dashed #059669; pointer-events: none; z-index: 16;">
+                    <span class="mono" style="position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 700; color: #059669; background: #ECFDF5; padding: 1px 4px; border-radius: 3px; border: 1px solid #A7F3D0; white-space: nowrap;">
+                      Centroid (1/3)
+                    </span>
+                  </div>
+
+                  <svg id="l1-svg" width="38" height="38" viewBox="0 0 24 24" style="display: block;">
+                    <path id="l1-path" d="M7 6 L17 12 L7 18 Z" fill="#FFFFFF" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Left vs Right Breathing Space Readout -->
+            <div id="l1-space-readout" class="mono" style="margin-top: 18px; font-size: 11px; color: var(--ink-secondary); background: #FFFFFF; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-crisp); text-align: center;">
+              Left Ink Gap: <strong style="color: var(--rose-math);">35.2px</strong> · Right Tip Gap: <strong style="color: var(--rose-math);">35.2px</strong> (Box) | Centroid Error: <strong style="color: var(--rose-math);">-3.2px</strong>
+            </div>
+          </div>
+
+          <!-- Controls & Code -->
+          <div class="controls-col">
+            <div class="explanation-card">
+              A triangle's geometric center of mass (<strong>Centroid</strong>) sits <strong>1/3</strong> of the way from its flat left edge, while its rectangular bounding box centers at <strong>1/2</strong>. That <strong>1/6th width gap</strong> makes a mathematically centered Play icon feel pulled to the left.
+            </div>
+
+            <div class="btn-grid-3">
+              <button id="l1-mode-math" type="button" class="preset-btn active-rose">Math Center (0em)</button>
+              <button id="l1-mode-css" type="button" class="preset-btn">CSS Fix (0.08em)</button>
+              <button id="l1-mode-svg" type="button" class="preset-btn">SVG viewBox Baked</button>
+            </div>
+
+            <div class="control-panel">
+              <div>
+                <div class="slider-header" style="margin-bottom: 6px;">
+                  <span>Horizontal Optical Shift (em)</span>
+                  <span id="l1-offset-val" class="slider-val mono">0.00em (0.0px)</span>
+                </div>
+                <input id="l1-offset-slider" type="range" min="-0.10" max="0.20" step="0.01" value="0.00" />
+                <div class="tick-row mono" style="margin-top: 4px;">
+                  <span>-0.10em</span>
+                  <span>0.00em (Math)</span>
+                  <span style="color: var(--emerald-opt); font-weight: 700;">+0.08em (Optical)</span>
+                  <span>+0.20em</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="slider-header" style="margin-bottom: 6px;">
+                  <span>Button Diameter (56px – 120px)</span>
+                  <span id="l1-size-val" class="slider-val mono">96px</span>
+                </div>
+                <input id="l1-size-slider" type="range" min="56" max="120" step="2" value="96" />
+              </div>
+            </div>
+
+            <div class="code-card">
+              <pre id="l1-code" class="mono">.play-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.play-button svg {
+  transform: translateX(0em);
+}</pre>
+              <button type="button" class="copy-btn mono" onclick="copyCode('l1-code', this)">Copy Code</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- =====================================================================
+           LAB 02: VISUAL WEIGHT & SHAPE COMPENSATION (CIRCLE VS SQUARE VS DIAMOND)
+      ====================================================================== -->
+      <article class="lab-card" id="lab-2">
+        <div class="lab-header">
+          <div>
+            <div class="lab-tag mono">Lab 02 · Filled Ink Area (d² vs πr²)</div>
+            <h2 class="lab-title">Visual Weight &amp; Shape Compensation (Circle vs. Square vs. Diamond)</h2>
+          </div>
+          <span id="l2-status" class="status-pill pill-rose mono">Equal Box (40px) · Circle Has -21.5% Ink Area</span>
+        </div>
+
+        <div class="lab-body">
+          <!-- Interactive Stage -->
+          <div class="blueprint-stage" style="min-height: 340px;">
+            <span class="stage-corner-badge mono">24px/48px Icon Keyline Grid</span>
+            <span id="l2-ratio-pill" class="stage-corner-readout mono">Circle/Square Area: 78.5%</span>
+
+            <!-- Three Shapes Side-by-Side -->
+            <div style="display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap; margin: 24px 0;">
+              <!-- Square (Fixed 40px -> scaled 2x to 80px for crisp inspection) -->
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                <div style="width: 108px; height: 108px; position: relative; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px solid var(--border-crisp); border-radius: 10px;">
+                  <div class="devtools-guide" style="position: absolute; inset: 14px; border: 1px dashed #E11D48; pointer-events: none;"></div>
+                  <div style="width: 80px; height: 80px; background: #2563EB; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #FFF; font-size: 11px; font-weight: 700;" class="mono">
+                    40px
+                  </div>
+                </div>
+                <span class="mono" style="font-size: 11px; font-weight: 700; color: var(--ink-primary);">Square (40×40)</span>
+              </div>
+
+              <!-- Circle (Adjustable 36px to 50px -> scaled 2x) -->
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                <div style="width: 108px; height: 108px; position: relative; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px solid var(--border-crisp); border-radius: 10px;">
+                  <!-- 40px Reference Bounding Box -->
+                  <div class="devtools-guide" style="position: absolute; width: 80px; height: 80px; border: 1.5px dashed #E11D48; pointer-events: none; z-index: 5;"></div>
+                  <div id="l2-circle-shape" style="width: 80px; height: 80px; border-radius: 50%; background: #059669; display: flex; align-items: center; justify-content: center; color: #FFF; font-size: 11px; font-weight: 700; transition: all 0.1s ease;" class="mono">
+                    40px
+                  </div>
+                </div>
+                <span id="l2-circle-label" class="mono" style="font-size: 11px; font-weight: 700; color: var(--emerald-opt);">Circle (Ø 40px)</span>
+              </div>
+
+              <!-- Diamond (40px vs 46px -> scaled 2x) -->
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                <div style="width: 108px; height: 108px; position: relative; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px solid var(--border-crisp); border-radius: 10px;">
+                  <div class="devtools-guide" style="position: absolute; width: 80px; height: 80px; border: 1.5px dashed #E11D48; pointer-events: none; z-index: 5;"></div>
+                  <div id="l2-diamond-shape" style="width: 56px; height: 56px; background: #D97706; transform: rotate(45deg); border-radius: 3px; display: flex; align-items: center; justify-content: center; transition: all 0.1s ease;">
+                    <span id="l2-diamond-text" class="mono" style="transform: rotate(-45deg); color: #FFF; font-size: 10px; font-weight: 700;">40px</span>
+                  </div>
+                </div>
+                <span id="l2-diamond-label" class="mono" style="font-size: 11px; font-weight: 700; color: var(--amber-warn);">Diamond (40px)</span>
+              </div>
+            </div>
+
+            <!-- Visual Weight Balance Meter -->
+            <div style="width: 100%; max-width: 420px; background: #FFFFFF; border: 1px solid var(--border-crisp); border-radius: 10px; padding: 10px 14px;">
+              <div class="mono" style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px;">
+                <span style="color: var(--ink-secondary);">Perceived Visual Weight Balance</span>
+                <span id="l2-meter-text" style="font-weight: 700; color: var(--rose-math);">78.5% (Underweight)</span>
+              </div>
+              <div class="meter-track">
+                <div id="l2-meter-fill" class="meter-fill" style="width: 78.5%; background: var(--rose-math);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls & Math Readout -->
+          <div class="controls-col">
+            <div class="explanation-card">
+              A <strong>100px square</strong> fills <strong>10,000 px²</strong>, while a <strong>100px circle</strong> fills only <strong>πr² = 7,850 px²</strong> (21.5% less ink) and a rotated diamond fills <strong>5,000 px²</strong>. Icon systems like Google Material scale circles and diamonds larger inside their keyline grid so all icons share equal visual weight.
+            </div>
+
+            <div class="btn-grid-2">
+              <button id="l2-btn-math" type="button" class="preset-btn active-rose">Equal Box (40px × 40px)</button>
+              <button id="l2-btn-optical" type="button" class="preset-btn">Optically Balanced (40 / 44 / 46px)</button>
+            </div>
+
+            <div class="control-panel">
+              <div>
+                <div class="slider-header" style="margin-bottom: 6px;">
+                  <span>Circle Diameter (vs 40px Square)</span>
+                  <span id="l2-slider-val" class="slider-val mono">40px (Area: 7,854 px² @ 100u)</span>
+                </div>
+                <input id="l2-slider" type="range" min="36" max="50" step="1" value="40" />
+                <div class="tick-row mono" style="margin-top: 4px;">
+                  <span>36px</span>
+                  <span>40px (Same Box)</span>
+                  <span style="color: var(--emerald-opt); font-weight: 700;">44px (Optical)</span>
+                  <span>50px</span>
+                </div>
+              </div>
+
+              <div class="mono" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border-soft); font-size: 11px;">
+                <div>100u Square Area: <strong style="color: var(--blue-primary);">10,000 px²</strong></div>
+                <div>100u Circle Area: <strong id="l2-area-100" style="color: var(--rose-math);">7,854 px² (-21.5%)</strong></div>
+              </div>
+            </div>
+
+            <div class="code-card">
+              <pre id="l2-code" class="mono">.icon-square  { width: 40px; height: 40px; }
+.icon-circle  { width: 40px; height: 40px; }
+.icon-diamond { width: 40px; height: 40px; }</pre>
+              <button type="button" class="copy-btn mono" onclick="copyCode('l2-code', this)">Copy Code</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- =====================================================================
+           LAB 03: CONCENTRIC BORDER RADIUS & NEGATIVE CLAMPING EDGE CASE
+      ====================================================================== -->
+      <article class="lab-card" id="lab-3">
+        <div class="lab-header">
+          <div>
+            <div class="lab-tag mono">Lab 03 · Outer = Inner + Padding &amp; max(0px, ...)</div>
+            <h2 class="lab-title">Concentric Border Radius &amp; Negative Clamping Edge Case</h2>
+          </div>
+          <span id="l3-status" class="status-pill pill-rose mono">Equal Radii (16px / 16px) · 1.41x Corner Bulge</span>
+        </div>
+
+        <div class="lab-body">
+          <!-- Interactive Stage + 3x Corner Loupe -->
+          <div class="blueprint-stage" style="min-height: 360px;">
+            <span class="stage-corner-badge mono">Nested Card Preview</span>
+            <span id="l3-diag-pill" class="stage-corner-readout mono">Edge Gap: 16px · Corner Gap: 22.6px</span>
+
+            <!-- Nested Card -->
+            <div id="l3-outer-card"
+              style="width: 100%; max-width: 310px; background: #FFFFFF; border: 2px solid #2563EB; padding: 16px; border-radius: 16px; box-shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.14); margin-top: 24px; transition: all 0.08s ease;">
+              <div id="l3-inner-box"
+                style="width: 100%; height: 112px; background: linear-gradient(135deg, #EFF6FF, #ECFDF5); border: 2px solid #059669; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 12px; transition: all 0.08s ease;">
+                <span class="mono" style="font-size: 11px; font-weight: 700; color: var(--emerald-opt);">INNER MEDIA / BUTTON</span>
+                <span id="l3-card-subtitle" class="mono" style="font-size: 11px; color: var(--ink-secondary); margin-top: 4px;">
+                  Outer 16px · Pad 16px · Inner 16px
+                </span>
+              </div>
+            </div>
+
+            <!-- 3x Magnified Top-Left Corner Zoom Loupe (HTML5 Canvas) -->
+            <div style="margin-top: 16px; display: flex; align-items: center; gap: 14px; background: #FFFFFF; border: 1px solid var(--border-crisp); border-radius: 12px; padding: 10px 14px;">
+              <div style="width: 84px; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-crisp); shrink: 0;">
+                <canvas id="l3-loupe-canvas" width="84" height="84"></canvas>
+              </div>
+              <div class="mono" style="font-size: 11px; line-height: 1.5;">
+                <div style="font-weight: 800; color: var(--ink-primary);">3x Top-Left Corner Loupe</div>
+                <div style="color: var(--blue-primary);">━ Outer Arc &amp; Center (+)</div>
+                <div style="color: var(--emerald-opt);">━ Actual Inner Arc</div>
+                <div style="color: var(--rose-math);">┅ Ideal Concentric Arc</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls & Code -->
+          <div class="controls-col">
+            <div class="explanation-card">
+              Equal radii on nested elements shift the inner center diagonally, inflating the corner gap to <strong>1.41× padding</strong>. Use <strong>Inner = Outer − Padding</strong>. When padding exceeds outer radius (e.g., <strong>16px − 24px = −8px</strong>), clamp to <strong>0px</strong> with <code>max()</code>.
+            </div>
+
+            <div class="btn-grid-3">
+              <button id="l3-btn-equal" type="button" class="preset-btn active-rose">Broken Equal (16 / 16px)</button>
+              <button id="l3-btn-concentric" type="button" class="preset-btn">Concentric (24 − 8 = 16px)</button>
+              <button id="l3-btn-negative" type="button" class="preset-btn">Negative Clamp (16 − 24 → 0px)</button>
+            </div>
+
+            <div class="control-panel">
+              <div>
+                <div class="slider-header" style="margin-bottom: 4px;">
+                  <span>Outer Card Radius (--outer-radius)</span>
+                  <span id="l3-outer-val" class="slider-val mono">16px</span>
+                </div>
+                <input id="l3-outer-slider" type="range" min="0" max="48" step="1" value="16" />
+              </div>
+
+              <div>
+                <div class="slider-header" style="margin-bottom: 4px;">
+                  <span>Card Padding (--padding)</span>
+                  <span id="l3-pad-val" class="slider-val mono">16px</span>
+                </div>
+                <input id="l3-pad-slider" type="range" min="0" max="40" step="1" value="16" />
+              </div>
+
+              <div>
+                <div class="slider-header" style="margin-bottom: 4px;">
+                  <span>Inner Element Radius</span>
+                  <span id="l3-inner-val" class="slider-val mono">16px</span>
+                </div>
+                <input id="l3-inner-slider" type="range" min="0" max="40" step="1" value="16" />
+              </div>
+            </div>
+
+            <div class="code-card">
+              <pre id="l3-code" class="mono">.card {
+  --outer-radius: 16px;
+  --padding: 16px;
+  border-radius: var(--outer-radius);
+  padding: var(--padding);
+}
+.card-inner {
+  border-radius: max(0px, calc(var(--outer-radius) - var(--padding)));
+}</pre>
+              <button type="button" class="copy-btn mono" onclick="copyCode('l3-code', this)">Copy Code</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- =====================================================================
+           LAB 04: TYPOGRAPHY OVERSHOOT (H, E, M VS O, C, S, A)
+      ====================================================================== -->
+      <article class="lab-card" id="lab-4">
+        <div class="lab-header">
+          <div>
+            <div class="lab-tag mono">Lab 04 · Cap Height (700u) vs Baseline (0u)</div>
+            <h2 class="lab-title">Typography Overshoot (H, E, M vs. O, C, S, A)</h2>
+          </div>
+          <span id="l4-status" class="status-pill pill-rose mono">0% Overshoot · Round &amp; Pointed Glyphs Look Short</span>
+        </div>
+
+        <div class="lab-body">
+          <!-- High-Precision Vector Canvas -->
+          <div class="stage-canvas-wrap" id="l4-wrap">
+            <canvas id="l4-canvas"></canvas>
+          </div>
+
+          <!-- Controls & Code -->
+          <div class="controls-col">
+            <div class="explanation-card">
+              Flat letters like <strong>H</strong> touch the Cap Height and Baseline across a wide edge, whereas round letters (<strong>O, S</strong>) and pointed apexes (<strong>A</strong>) touch at a single point. Type designers extend curved and pointed glyphs <strong>2%–3% (±10 to ±18 font units)</strong> past both guides so all letters appear equal in height.
+            </div>
+
+            <div class="btn-grid-2">
+              <button id="l4-btn-flat" type="button" class="preset-btn active-rose">0% Flat Math (0u to 700u)</button>
+              <button id="l4-btn-optical" type="button" class="preset-btn">2.5% Optical Overshoot (±18u)</button>
+            </div>
+
+            <div class="control-panel">
+              <div>
+                <div class="slider-header" style="margin-bottom: 6px;">
+                  <span>Optical Overshoot (0% – 4.0%)</span>
+                  <span id="l4-over-val" class="slider-val mono">0.0% (0 units)</span>
+                </div>
+                <input id="l4-over-slider" type="range" min="0" max="4.0" step="0.1" value="0.0" />
+                <div class="tick-row mono" style="margin-top: 4px;">
+                  <span>0.0% (Flat)</span>
+                  <span style="color: var(--emerald-opt); font-weight: 700;">2.5% (Typeface Standard)</span>
+                  <span>4.0%</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="slider-header" style="margin-bottom: 6px;">
+                  <span>Specimen Zoom (100% – 350%)</span>
+                  <span id="l4-zoom-val" class="slider-val mono">220%</span>
+                </div>
+                <input id="l4-zoom-slider" type="range" min="100" max="350" step="10" value="220" />
+              </div>
+            </div>
+
+            <div class="code-card">
+              <pre id="l4-code" class="mono">/* Baked into professional fonts (700u Cap Height): */
+/* Glyph 'H' bounds: y = 0u   to 700u (flat stems)   */
+/* Glyph 'O' bounds: y = -18u to 718u (2.5% overshoot) */
+/* Tip: Never flatten custom SVG logo curves to Cap Height! */</pre>
+              <button type="button" class="copy-btn mono" onclick="copyCode('l4-code', this)">Copy Code</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- =====================================================================
+           LAB 05: OPTICAL MARGIN ALIGNMENT (SIDEBEARING & HANGING PUNCTUATION)
+      ====================================================================== -->
+      <article class="lab-card" id="lab-5">
+        <div class="lab-header">
+          <div>
+            <div class="lab-tag mono">Lab 05 · Font Sidebearing &amp; Hanging Quotes</div>
+            <h2 class="lab-title">Optical Margin Alignment (Sidebearing &amp; Hanging Punctuation)</h2>
+          </div>
+          <span id="l5-status" class="status-pill pill-rose mono">Strict margin-left: 0 · Jagged Left Ink Edge</span>
+        </div>
+
+        <div class="lab-body">
+          <!-- Interactive Editorial Specimen -->
+          <div class="blueprint-stage" style="align-items: stretch; justify-content: center; padding: 28px 24px 28px 36px; min-height: 340px;">
+            <span class="stage-corner-badge mono">Editorial Alignment Specimen</span>
+            <span id="l5-sb-pill" class="stage-corner-readout mono">64px Sidebearing: ~4.5px vs 16px: ~1.1px</span>
+
+            <!-- Left Margin Laser Line at x = 0 -->
+            <div style="position: relative; margin-top: 22px; padding-left: 0;">
+              <div class="devtools-guide" style="position: absolute; top: -18px; bottom: -18px; left: 0; width: 0; border-left: 2px dashed #E11D48; z-index: 20; pointer-events: none;">
+                <span class="mono" style="position: absolute; top: -18px; left: -4px; font-size: 10px; font-weight: 700; color: #E11D48; background: #FFF1F2; padding: 1px 6px; border-radius: 4px; border: 1px solid #FECDD3; white-space: nowrap;">
+                  Margin x = 0px
+                </span>
+              </div>
+
+              <!-- 64px H1 Heading with Shaded Sidebearing Box -->
+              <div id="l5-h1-wrap" style="position: relative; margin-left: 0em; transition: margin-left 0.08s ease;">
+                <!-- Shaded Sidebearing Box (~4.5px wide on 64px T) -->
+                <div class="devtools-guide" style="position: absolute; top: 6px; bottom: 8px; left: 0; width: 4.5px; background: rgba(225, 29, 72, 0.25); border: 1px dashed #E11D48; pointer-events: none;" title="Built-in 64px Font Sidebearing (~4.5px)"></div>
+                <h3 style="font-size: clamp(2.4rem, 4.5vw, 4rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.05; color: var(--ink-primary);">
+                  The Optical Edge
+                </h3>
+              </div>
+
+              <!-- 16px Body Paragraph with Tiny Sidebearing (~1.1px) -->
+              <div style="position: relative; margin-top: 14px;">
+                <div class="devtools-guide" style="position: absolute; top: 3px; bottom: 3px; left: 0; width: 1.5px; background: rgba(37, 99, 235, 0.35); pointer-events: none;" title="Built-in 16px Font Sidebearing (~1.1px)"></div>
+                <p style="font-size: 16px; color: var(--ink-secondary); line-height: 1.6;">
+                  The built-in horizontal glyph padding (sidebearing) scales linearly with font size. At 64px, that empty gap becomes 4× wider than at 16px, pushing large titles visually inward.
+                </p>
+              </div>
+
+              <!-- Blockquote with Opening Quotation Mark -->
+              <blockquote id="l5-quote" style="margin-top: 16px; font-size: 19px; font-style: italic; font-weight: 600; color: var(--blue-primary); line-height: 1.45; position: relative; transition: text-indent 0.12s ease;">
+                <span id="l5-quote-mark" style="color: var(--emerald-opt); font-weight: 800;">“</span>Good design is as little design as possible.”
+              </blockquote>
+            </div>
+          </div>
+
+          <!-- Controls & Code -->
+          <div class="controls-col">
+            <div class="explanation-card">
+              Every character carries built-in empty space (<strong>sidebearing</strong>) inside its font file. Scaling a <strong>16px</strong> paragraph (~1.1px sidebearing) up 4× to a <strong>64px</strong> H1 expands that gap to <strong>~4.5px</strong>. Pulling display headings left in <code>em</code> and hanging opening quotes aligns the visible ink edge.
+            </div>
+
+            <div class="control-panel">
+              <div>
+                <div class="slider-header" style="margin-bottom: 6px;">
+                  <span>Heading Optical Pull (margin-left)</span>
+                  <span id="l5-h1-val" class="slider-val mono">0.00em (0.0px @ 64px)</span>
+                </div>
+                <input id="l5-h1-slider" type="range" min="-0.08" max="0.00" step="0.005" value="0.00" />
+                <div class="tick-row mono" style="margin-top: 4px;">
+                  <span>-0.08em</span>
+                  <span style="color: var(--emerald-opt); font-weight: 700;">-0.05em (Optical Preset)</span>
+                  <span>0.00em</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="slider-header" style="margin-bottom: 6px;">
+                  <span>Quote Alignment Mode</span>
+                  <span id="l5-quote-mode-label" class="mono" style="font-size: 11px; color: var(--rose-math); font-weight: 700;">None (Indented)</span>
+                </div>
+                <div class="btn-grid-3">
+                  <button id="l5-q-none" type="button" class="preset-btn active-rose">None (0em)</button>
+                  <button id="l5-q-hanging" type="button" class="preset-btn">hanging-punctuation</button>
+                  <button id="l5-q-fallback" type="button" class="preset-btn">Fallback (-0.45em)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="code-card">
+              <pre id="l5-code" class="mono">.display-heading {
+  margin-left: 0em;
+}
+blockquote {
+  hanging-punctuation: none;
+}</pre>
+              <button type="button" class="copy-btn mono" onclick="copyCode('l5-code', this)">Copy Code</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- =====================================================================
+           LAB 06: VERTICAL TEXT CENTERING (LINE-HEIGHT, CAP HEIGHT & DESCENDERS)
+      ====================================================================== -->
+      <article class="lab-card" id="lab-6">
+        <div class="lab-header">
+          <div>
+            <div class="lab-tag mono">Lab 06 · Line-Height Box, Half-Leading &amp; Descenders</div>
+            <h2 class="lab-title">Vertical Text Centering (Line-Height, Cap Height &amp; Descenders)</h2>
+          </div>
+          <span id="l6-status" class="status-pill pill-rose mono">Flex Math Center · All-Caps Looks Pushed Up</span>
+        </div>
+
+        <div class="lab-body">
+          <!-- Two-Part Interactive Visual -->
+          <div class="blueprint-stage" style="gap: 18px; min-height: 360px;">
+            <span class="stage-corner-badge mono">Part A: Glyph Metrics · Part B: Live CTA</span>
+
+            <!-- Part A: Zoomed 'Hgyp' Anatomy Diagram -->
+            <div style="width: 100%; max-width: 390px; background: #FFFFFF; border: 1px solid var(--border-crisp); border-radius: 12px; padding: 14px 16px; margin-top: 20px;">
+              <div class="mono" style="font-size: 10px; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px; display: flex; justify-content: space-between;">
+                <span>PART A · FONT ANATOMY ("Hgyp")</span>
+                <span style="color: var(--blue-primary);">line-height box</span>
+              </div>
+
+              <div style="position: relative; height: 92px; border: 1.5px dashed #2563EB; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                <!-- Cap Height Line -->
+                <div style="position: absolute; top: 18px; left: 0; right: 0; border-top: 1px dashed #D97706;">
+                  <span class="mono" style="position: absolute; right: 6px; top: -14px; font-size: 9px; font-weight: 700; color: #D97706;">Cap Height</span>
+                </div>
+                <!-- Baseline -->
+                <div style="position: absolute; top: 64px; left: 0; right: 0; border-top: 1.5px dashed #059669;">
+                  <span class="mono" style="position: absolute; right: 6px; top: -14px; font-size: 9px; font-weight: 700; color: #059669;">Baseline</span>
+                </div>
+                <!-- Red-Hatched Descender Space below Baseline -->
+                <div class="descender-hatch" style="position: absolute; top: 64px; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px;">
+                  <span class="mono" style="font-size: 9px; font-weight: 700; color: #E11D48; background: rgba(255,255,255,0.88); padding: 0 4px; border-radius: 3px;">Descender Space (y,g,p)</span>
+                </div>
+
+                <span style="font-size: 56px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-primary); line-height: 1; position: relative; z-index: 2; transform: translateY(-3px);">
+                  Hgyp
+                </span>
+              </div>
+            </div>
+
+            <!-- Part B: Live CTA Button Preview -->
+            <div style="width: 100%; max-width: 390px; background: #FFFFFF; border: 1px solid var(--border-crisp); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; align-items: center;">
+              <div class="mono" style="width: 100%; font-size: 10px; font-weight: 700; color: var(--ink-muted); margin-bottom: 12px; display: flex; justify-content: space-between;">
+                <span>PART B · LIVE FLEX BUTTON</span>
+                <span id="l6-lh-badge" style="color: var(--blue-primary);">line-height: 1.4</span>
+              </div>
+
+              <!-- Button Container (Height 56px) -->
+              <div style="position: relative; display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 28px; border-radius: 12px; background: #2563EB; box-shadow: 0 10px 20px -6px rgba(37, 99, 235, 0.45);">
+                <!-- True Button Vertical Midline -->
+                <div class="devtools-guide" style="position: absolute; left: -16px; right: -16px; top: 50%; border-top: 1.5px dashed #E11D48; z-index: 15; pointer-events: none;"></div>
+
+                <!-- Text Span with Dynamic Line-Height & Optical Offset -->
+                <span id="l6-btn-text" style="position: relative; display: inline-block; font-size: 16px; font-weight: 800; letter-spacing: 0.06em; color: #FFFFFF; line-height: 1.4; transform: translateY(0em); transition: all 0.1s ease;">
+                  <!-- DevTools Line-Height Box + Top/Bottom Half-Leading + Descender Shade -->
+                  <span id="l6-lh-overlay" class="devtools-guide" style="position: absolute; inset: 0; border: 1px dashed #FDE68A; pointer-events: none;">
+                    <span id="l6-descender-shade" style="position: absolute; left: 0; right: 0; bottom: 18%; height: 22%; background: rgba(225, 29, 72, 0.42); border-top: 1px dashed #FECDD3;"></span>
+                  </span>
+                  <span id="l6-label-str" style="position: relative; z-index: 2;">GET STARTED</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls & Code -->
+          <div class="controls-col">
+            <div class="explanation-card">
+              Flexbox centers the full <strong>line-height box</strong>, which reserves empty space below the baseline for lowercase descenders (<strong>y, g, p</strong>). All-caps text leaves that pocket empty, pushing visible letters upward. Increasing <code>line-height</code> adds equal <strong>half-leading</strong> top and bottom without fixing the imbalance.
+            </div>
+
+            <div class="btn-grid-2">
+              <button id="l6-case-upper" type="button" class="preset-btn active-blue">ALL CAPS (GET STARTED)</button>
+              <button id="l6-case-mixed" type="button" class="preset-btn">Mixed Case (Get started yp)</button>
+            </div>
+
+            <div class="btn-grid-3">
+              <button id="l6-fix-math" type="button" class="preset-btn active-rose">Flex Math Center</button>
+              <button id="l6-fix-nudge" type="button" class="preset-btn">CSS Nudge (0.06em)</button>
+              <button id="l6-fix-trim" type="button" class="preset-btn">text-box: trim-both</button>
+            </div>
+
+            <div class="control-panel">
+              <div>
+                <div class="slider-header" style="margin-bottom: 6px;">
+                  <span>Line-Height (Shows Top &amp; Bottom Half-Leading)</span>
+                  <span id="l6-lh-val" class="slider-val mono">1.40</span>
+                </div>
+                <input id="l6-lh-slider" type="range" min="1.0" max="2.0" step="0.05" value="1.4" />
+              </div>
+            </div>
+
+            <div class="code-card">
+              <pre id="l6-code" class="mono">.cta-button {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.4;
+}
+.cta-button span {
+  transform: translateY(0em);
+}</pre>
+              <button type="button" class="copy-btn mono" onclick="copyCode('l6-code', this)">Copy Code</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- =====================================================================
+           LAB 07: SQUIRCLES (CONTINUOUS G2 CORNERS) VS CSS BORDER-RADIUS (G1)
+      ====================================================================== -->
+      <article class="lab-card" id="lab-7">
+        <div class="lab-header">
+          <div>
+            <div class="lab-tag mono">Lab 07 · G1 Circular Arc vs G2 Superellipse (|x|ⁿ + |y|ⁿ = 1)</div>
+            <h2 class="lab-title">Squircles (Continuous G2 Corners) vs. Standard CSS border-radius (G1)</h2>
+          </div>
+          <span id="l7-status" class="status-pill pill-emerald mono">Superellipse n = 4.2 · Smooth G2 Curvature Ramp</span>
+        </div>
+
+        <div class="lab-body">
+          <!-- Interactive Canvas Stage -->
+          <div class="stage-canvas-wrap" id="l7-wrap">
+            <canvas id="l7-canvas"></canvas>
+          </div>
+
+          <!-- Controls & Code -->
+          <div class="controls-col">
+            <div class="explanation-card">
+              Standard CSS <code>border-radius</code> snaps abruptly from zero curvature to a circular arc at the tangent point (<strong>G1 continuity</strong>), causing a subtle visual bump. Apple's <strong>Squircle</strong> accelerates curvature gradually (<strong>G2 continuity</strong>). Note that CSS <code>clip-path</code> clips <code>box-shadow</code>, requiring a wrapper with <code>filter: drop-shadow()</code>.
+            </div>
+
+            <div class="control-panel">
+              <div>
+                <div class="slider-header" style="margin-bottom: 6px;">
+                  <span>Superellipse Exponent (n)</span>
+                  <span id="l7-exp-val" class="slider-val mono">n = 4.2 (iOS Squircle)</span>
+                </div>
+                <input id="l7-exp-slider" type="range" min="2.0" max="5.0" step="0.1" value="4.2" />
+                <div class="tick-row mono" style="margin-top: 4px;">
+                  <span>n = 2.0 (Circle)</span>
+                  <span style="color: var(--emerald-opt); font-weight: 700;">n = 4.2 (Apple Squircle)</span>
+                  <span>n = 5.0</span>
+                </div>
+              </div>
+
+              <div class="btn-grid-2">
+                <button id="l7-shadow-clipped" type="button" class="preset-btn">clip-path (Shadow Clipped)</button>
+                <button id="l7-shadow-wrapper" type="button" class="preset-btn active-emerald">Wrapper filter: drop-shadow()</button>
+              </div>
+            </div>
+
+            <div class="code-card">
+              <pre id="l7-code" class="mono">.squircle-wrapper {
+  filter: drop-shadow(0 12px 20px rgba(15, 23, 42, 0.18));
+}
+.squircle-card {
+  clip-path: url(#ios-squircle); /* G2 continuous path */
+}</pre>
+              <button type="button" class="copy-btn mono" onclick="copyCode('l7-code', this)">Copy Code</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- =====================================================================
+           LAB 08: HORIZONTAL VS VERTICAL STROKE THICKNESS (+ AND H ILLUSION)
+      ====================================================================== -->
+      <article class="lab-card" id="lab-8">
+        <div class="lab-header">
+          <div>
+            <div class="lab-tag mono">Lab 08 · Horizontal-Vertical Optical Illusion</div>
+            <h2 class="lab-title">Horizontal vs. Vertical Stroke Thickness (+ and H Illusion)</h2>
+          </div>
+          <span id="l8-status" class="status-pill pill-rose mono">Equal Math (10.0px / 10.0px) · Crossbar Looks Thicker</span>
+        </div>
+
+        <div class="lab-body">
+          <!-- Interactive Canvas Stage -->
+          <div class="stage-canvas-wrap" id="l8-wrap">
+            <canvas id="l8-canvas"></canvas>
+          </div>
+
+          <!-- Controls & Code -->
+          <div class="controls-col">
+            <div class="explanation-card">
+              Due to the <strong>Horizontal-Vertical Illusion</strong>, human eyes perceive horizontal strokes as thicker than vertical strokes of identical pixel width. Type and icon designers thin horizontal bars by <strong>8%–10%</strong> (<strong>9.0px</strong> horizontal paired with <strong>10.0px</strong> vertical) for visual equilibrium.
+            </div>
+
+            <div class="btn-grid-2">
+              <button id="l8-btn-math" type="button" class="preset-btn active-rose">Equal Math (10.0 / 10.0px)</button>
+              <button id="l8-btn-optical" type="button" class="preset-btn">Optical Thinning (10.0 / 9.0px)</button>
+            </div>
+
+            <div class="control-panel">
+              <div>
+                <div class="slider-header" style="margin-bottom: 6px;">
+                  <span>Horizontal Stroke Thickness (Vertical fixed 10.0px)</span>
+                  <span id="l8-stroke-val" class="slider-val mono">10.0px (0% thinning)</span>
+                </div>
+                <input id="l8-slider" type="range" min="8.0" max="10.0" step="0.1" value="10.0" />
+                <div class="tick-row mono" style="margin-top: 4px;">
+                  <span>8.0px (-20%)</span>
+                  <span style="color: var(--emerald-opt); font-weight: 700;">9.0px (-10% Optical)</span>
+                  <span>10.0px (Equal)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="code-card">
+              <pre id="l8-code" class="mono">.plus-icon-vertical   { width: 10px; }
+.plus-icon-horizontal { height: 10px; } /* 0% thinning */</pre>
+              <button type="button" class="copy-btn mono" onclick="copyCode('l8-code', this)">Copy Code</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- =======================================================================
+         9. INTERACTIVE PRE-SHIP OPTICAL AUDIT CHECKLIST
+    ======================================================================== -->
+    <section class="checklist-card" aria-labelledby="checklist-heading">
+      <div class="lab-header">
+        <div>
+          <div class="lab-tag mono">Production Quality Gate · The 1% Engineer</div>
+          <h2 id="checklist-heading" class="lab-title">Before You Ship: 5-Point Optical Audit Checklist</h2>
+        </div>
+        <span id="checklist-score-badge" class="status-pill pill-blue mono">Readiness Score: 0 / 5 Checked</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;" id="checklist-items">
+        <label class="check-item">
+          <input type="checkbox" class="audit-check" />
+          <div>
+            <strong style="font-size: 0.92rem; color: var(--ink-primary);">1. Uneven Shape Weight Check:</strong>
+            <span style="font-size: 0.88rem; color: var(--ink-secondary);"> Does any directional icon (play triangles, arrows, carets) inside a button need a subtle optical shift toward its pointed tip?</span>
+          </div>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" class="audit-check" />
+          <div>
+            <strong style="font-size: 0.92rem; color: var(--ink-primary);">2. Mixed Shape Compensation:</strong>
+            <span style="font-size: 0.88rem; color: var(--ink-secondary);"> Are circles, squares, and diamonds side by side in a toolbar or badge row scaled to match perceived visual weight?</span>
+          </div>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" class="audit-check" />
+          <div>
+            <strong style="font-size: 0.92rem; color: var(--ink-primary);">3. Concentric Nested Curvature:</strong>
+            <span style="font-size: 0.88rem; color: var(--ink-secondary);"> Do nested cards, buttons, and thumbnails follow <code>max(0px, calc(var(--outer-radius) - var(--padding)))</code>?</span>
+          </div>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" class="audit-check" />
+          <div>
+            <strong style="font-size: 0.92rem; color: var(--ink-primary);">4. Left-Edge Display &amp; Quote Alignment:</strong>
+            <span style="font-size: 0.88rem; color: var(--ink-secondary);"> Are large display headings pulled slightly left in <code>em</code> units and opening quotation marks hung outside the reading edge?</span>
+          </div>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" class="audit-check" />
+          <div>
+            <strong style="font-size: 0.92rem; color: var(--ink-primary);">5. Systemized in Tokens, em Units, or SVG viewBox:</strong>
+            <span style="font-size: 0.88rem; color: var(--ink-secondary);"> Are all optical nudges stored in scalable <code>em</code> units, SVG artwork, or design tokens rather than fragile hardcoded <code>px</code> hacks?</span>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <footer style="margin-top: 28px; text-align: center; font-size: 12px; color: var(--ink-muted);" class="mono">
+      The 1% Engineer #04 · Written &amp; Engineered by Manuth Lakdiw · Built with Pure HTML, CSS &amp; Canvas
+    </footer>
+
+  </div>
+
+  <!-- =========================================================================
+       INTERACTIVE LOGIC FOR ALL 8 LABS & GLOBAL INSPECTOR
+  ========================================================================== -->
+  <script>
+    // Reliable Clipboard Copy using document.execCommand('copy')
+    function copyCode(preId, btn) {
+      const text = document.getElementById(preId).innerText;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const old = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.style.background = '#059669';
+        btn.style.borderColor = '#059669';
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.style.background = '#1E293B';
+          btn.style.borderColor = '#334155';
+        }, 1400);
+      } catch (e) {
+        console.error('Copy failed', e);
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      let showGuides = true;
+      let viewMode = 'all'; // 'all' | 'single'
+      let activeLabId = 'lab-1';
+
+      /* =======================================================================
+         GLOBAL DEVTOOLS GUIDES TOGGLE & NAVIGATION
+      ======================================================================== */
+      const globalGuidesToggle = document.getElementById('global-guides-toggle');
+      const globalGuidesLabel = document.getElementById('global-guides-label');
+
+      globalGuidesToggle.addEventListener('change', (e) => {
+        showGuides = e.target.checked;
+        document.body.classList.toggle('hide-devtools-guides', !showGuides);
+        globalGuidesLabel.classList.toggle('off', !showGuides);
+        renderAllCanvases();
+      });
+
+      const navPills = document.querySelectorAll('.nav-pill');
+      const labCards = document.querySelectorAll('.lab-card');
+      const viewAllBtn = document.getElementById('view-all-btn');
+      const viewSingleBtn = document.getElementById('view-single-btn');
+
+      function applyViewVisibility() {
+        labCards.forEach((card) => {
+          if (viewMode === 'all') {
+            card.classList.remove('hidden-by-focus');
+          } else {
+            card.classList.toggle('hidden-by-focus', card.id !== activeLabId);
+          }
+        });
+        renderAllCanvases();
+      }
+
+      navPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          navPills.forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeLabId = pill.getAttribute('data-target');
+          applyViewVisibility();
+          if (viewMode === 'all') {
+            const targetEl = document.getElementById(activeLabId);
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      viewAllBtn.addEventListener('click', () => {
+        viewMode = 'all';
+        viewAllBtn.classList.add('active');
+        viewSingleBtn.classList.remove('active');
+        applyViewVisibility();
+      });
+
+      viewSingleBtn.addEventListener('click', () => {
+        viewMode = 'single';
+        viewSingleBtn.classList.add('active');
+        viewAllBtn.classList.remove('active');
+        applyViewVisibility();
+      });
+
+      /* =======================================================================
+         HiDPI CANVAS HELPER
+      ======================================================================== */
+      function initCanvas(canvas, wrapper) {
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(10, rect.width);
+        const h = Math.max(10, rect.height);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Light blueprint grid background
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.06)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= w; x += 16) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y <= h; y += 16) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+        return { ctx, w, h };
+      }
+
+      /* =======================================================================
+         LAB 01: OPTICAL CENTERING (THE PLAY BUTTON ILLUSION)
+      ======================================================================== */
+      const l1Button = document.getElementById('l1-button');
+      const l1IconWrap = document.getElementById('l1-icon-wrap');
+      const l1Svg = document.getElementById('l1-svg');
+      const l1Path = document.getElementById('l1-path');
+      const l1CentroidLine = document.getElementById('l1-centroid-line');
+      const l1OffsetSlider = document.getElementById('l1-offset-slider');
+      const l1SizeSlider = document.getElementById('l1-size-slider');
+      const l1OffsetVal = document.getElementById('l1-offset-val');
+      const l1SizeVal = document.getElementById('l1-size-val');
+      const l1ReadoutPill = document.getElementById('l1-readout-pill');
+      const l1SpaceReadout = document.getElementById('l1-space-readout');
+      const l1Status = document.getElementById('l1-status');
+      const l1Code = document.getElementById('l1-code');
+      const l1ModeMath = document.getElementById('l1-mode-math');
+      const l1ModeCss = document.getElementById('l1-mode-css');
+      const l1ModeSvg = document.getElementById('l1-mode-svg');
+
+      let l1State = { offsetEm: 0.0, btnSize: 96, svgBaked: false };
+
+      function updateLab1() {
+        const iconPx = Math.round(l1State.btnSize * 0.4);
+        const shiftPx = l1State.offsetEm * iconPx;
+
+        l1Button.style.width = `${l1State.btnSize}px`;
+        l1Button.style.height = `${l1State.btnSize}px`;
+        l1Svg.setAttribute('width', iconPx);
+        l1Svg.setAttribute('height', iconPx);
+
+        if (l1State.svgBaked) {
+          l1Path.setAttribute('d', 'M9 6 L19 12 L9 18 Z');
+          l1IconWrap.style.transform = 'translateX(0em)';
+          l1CentroidLine.style.left = '51.4%';
+        } else {
+          l1Path.setAttribute('d', 'M7 6 L17 12 L7 18 Z');
+          l1IconWrap.style.transform = `translateX(${l1State.offsetEm}em)`;
+          l1CentroidLine.style.left = '43.0%';
+        }
+
+        const effectiveShift = l1State.svgBaked ? (2 / 24) * iconPx : shiftPx;
+        const triWidth = (10 / 24) * iconPx;
+        const baseGap = (l1State.btnSize - triWidth) / 2;
+        const leftGap = (baseGap + effectiveShift).toFixed(1);
+        const rightGap = (baseGap - effectiveShift).toFixed(1);
+        const idealShift = (triWidth / 6).toFixed(1);
+        const centroidErr = (effectiveShift - triWidth / 6).toFixed(1);
+
+        l1OffsetVal.textContent = l1State.svgBaked
+          ? 'Baked in viewBox (+2u)'
+          : `${l1State.offsetEm >= 0 ? '+' : ''}${l1State.offsetEm.toFixed(2)}em (${shiftPx.toFixed(1)}px)`;
+        l1SizeVal.textContent = `${l1State.btnSize}px`;
+        l1ReadoutPill.textContent = l1State.svgBaked
+          ? 'SVG viewBox: M9 6 L19 12 L9 18 Z'
+          : `offset: ${l1State.offsetEm.toFixed(2)}em (${shiftPx.toFixed(1)}px)`;
+
+        l1SpaceReadout.innerHTML = `Left Ink Gap: <strong>${leftGap}px</strong> · Right Tip Gap: <strong>${rightGap}px</strong> | Centroid Delta: <strong style="color:${Math.abs(parseFloat(centroidErr)) <= 1.2 ? 'var(--emerald-opt)' : 'var(--rose-math)'};">${centroidErr}px</strong>`;
+
+        // Update Buttons & Status Pill
+        [l1ModeMath, l1ModeCss, l1ModeSvg].forEach((b) => (b.className = 'preset-btn'));
+        if (l1State.svgBaked) {
+          l1ModeSvg.classList.add('active-emerald');
+          l1Status.textContent = 'SVG viewBox Baked Fix · Zero CSS Needed';
+          l1Status.className = 'status-pill pill-emerald mono';
+          l1Code.textContent = `<svg viewBox="0 0 24 24" width="${iconPx}" height="${iconPx}">\n  <!-- Centroid shifted +2 units right inside artwork -->\n  <path d="M9 6 L19 12 L9 18 Z" fill="currentColor" />\n</svg>`;
+        } else if (Math.abs(l1State.offsetEm - 0.08) <= 0.02) {
+          l1ModeCss.classList.add('active-emerald');
+          l1Status.textContent = `Optically Centered (+${l1State.offsetEm.toFixed(2)}em)`;
+          l1Status.className = 'status-pill pill-emerald mono';
+          l1Code.textContent = `.play-button {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.play-button svg {\n  transform: translateX(${l1State.offsetEm.toFixed(2)}em);\n}`;
+        } else if (l1State.offsetEm === 0) {
+          l1ModeMath.classList.add('active-rose');
+          l1Status.textContent = 'Math Center (0em) · Looks Left-Heavy';
+          l1Status.className = 'status-pill pill-rose mono';
+          l1Code.textContent = `.play-button {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.play-button svg {\n  transform: translateX(0em);\n}`;
+        } else {
+          l1Status.textContent = `Custom Offset (${l1State.offsetEm.toFixed(2)}em)`;
+          l1Status.className = 'status-pill pill-blue mono';
+          l1Code.textContent = `.play-button svg {\n  transform: translateX(${l1State.offsetEm.toFixed(2)}em);\n}`;
+        }
+      }
+
+      l1OffsetSlider.addEventListener('input', (e) => {
+        l1State.svgBaked = false;
+        l1State.offsetEm = parseFloat(e.target.value);
+        updateLab1();
+      });
+      l1SizeSlider.addEventListener('input', (e) => {
+        l1State.btnSize = parseInt(e.target.value, 10);
+        updateLab1();
+      });
+      l1ModeMath.addEventListener('click', () => {
+        l1State.svgBaked = false;
+        l1State.offsetEm = 0;
+        l1OffsetSlider.value = 0;
+        updateLab1();
+      });
+      l1ModeCss.addEventListener('click', () => {
+        l1State.svgBaked = false;
+        l1State.offsetEm = 0.08;
+        l1OffsetSlider.value = 0.08;
+        updateLab1();
+      });
+      l1ModeSvg.addEventListener('click', () => {
+        l1State.svgBaked = true;
+        l1State.offsetEm = 0.08;
+        l1OffsetSlider.value = 0.08;
+        updateLab1();
+      });
+
+      /* =======================================================================
+         LAB 02: VISUAL WEIGHT & SHAPE COMPENSATION
+      ======================================================================== */
+      const l2Slider = document.getElementById('l2-slider');
+      const l2CircleShape = document.getElementById('l2-circle-shape');
+      const l2CircleLabel = document.getElementById('l2-circle-label');
+      const l2DiamondShape = document.getElementById('l2-diamond-shape');
+      const l2DiamondText = document.getElementById('l2-diamond-text');
+      const l2DiamondLabel = document.getElementById('l2-diamond-label');
+      const l2SliderVal = document.getElementById('l2-slider-val');
+      const l2Area100 = document.getElementById('l2-area-100');
+      const l2RatioPill = document.getElementById('l2-ratio-pill');
+      const l2MeterText = document.getElementById('l2-meter-text');
+      const l2MeterFill = document.getElementById('l2-meter-fill');
+      const l2Status = document.getElementById('l2-status');
+      const l2Code = document.getElementById('l2-code');
+      const l2BtnMath = document.getElementById('l2-btn-math');
+      const l2BtnOptical = document.getElementById('l2-btn-optical');
+
+      let l2State = { circlePx: 40, diamondPx: 40 };
+
+      function updateLab2() {
+        const cPx = l2State.circlePx;
+        const dPx = l2State.diamondPx;
+        l2Slider.value = cPx;
+
+        // Render at 2x scale for stage clarity
+        l2CircleShape.style.width = `${cPx * 2}px`;
+        l2CircleShape.style.height = `${cPx * 2}px`;
+        l2CircleShape.textContent = `${cPx}px`;
+        l2CircleLabel.textContent = `Circle (Ø ${cPx}px)`;
+
+        const diamondSide = Math.round((dPx * 2) / Math.SQRT2);
+        l2DiamondShape.style.width = `${diamondSide}px`;
+        l2DiamondShape.style.height = `${diamondSide}px`;
+        l2DiamondText.textContent = `${dPx}px`;
+        l2DiamondLabel.textContent = `Diamond (${dPx}px)`;
+
+        // Math on 100u reference grid
+        const normD = (cPx / 40) * 100;
+        const circleArea100 = Math.round(Math.PI * Math.pow(normD / 2, 2));
+        const ratioPct = ((circleArea100 / 10000) * 100).toFixed(1);
+        const diffPct = (parseFloat(ratioPct) - 100).toFixed(1);
+
+        l2SliderVal.textContent = `${cPx}px (Area: ${circleArea100.toLocaleString()} px² @ 100u)`;
+        l2Area100.textContent = `${circleArea100.toLocaleString()} px² (${diffPct > 0 ? '+' : ''}${diffPct}%)`;
+        l2RatioPill.textContent = `Circle/Square Area: ${ratioPct}%`;
+
+        const clampedBar = Math.min(100, Math.max(40, parseFloat(ratioPct)));
+        l2MeterFill.style.width = `${clampedBar}%`;
+
+        if (cPx >= 43 && cPx <= 45) {
+          l2MeterFill.style.background = 'var(--emerald-opt)';
+          l2MeterText.style.color = 'var(--emerald-opt)';
+          l2MeterText.textContent = `${ratioPct}% (Optically Balanced)`;
+          l2Status.textContent = `Optically Balanced (${cPx}px Circle · ${dPx}px Diamond)`;
+          l2Status.className = 'status-pill pill-emerald mono';
+          l2BtnOptical.className = 'preset-btn active-emerald';
+          l2BtnMath.className = 'preset-btn';
+        } else {
+          l2MeterFill.style.background = 'var(--rose-math)';
+          l2MeterText.style.color = 'var(--rose-math)';
+          l2MeterText.textContent = `${ratioPct}% (${diffPct}%)`;
+          l2Status.textContent = `Equal Box (${cPx}px) · Circle Has ${diffPct}% Ink Area`;
+          l2Status.className = 'status-pill pill-rose mono';
+          l2BtnMath.className = cPx === 40 ? 'preset-btn active-rose' : 'preset-btn';
+          l2BtnOptical.className = 'preset-btn';
+        }
+
+        l2Code.textContent = `.icon-square  { width: 40px; height: 40px; }\n.icon-circle  { width: ${cPx}px; height: ${cPx}px; }\n.icon-diamond { width: ${dPx}px; height: ${dPx}px; }`;
+      }
+
+      l2Slider.addEventListener('input', (e) => {
+        l2State.circlePx = parseInt(e.target.value, 10);
+        l2State.diamondPx = l2State.circlePx >= 43 ? 46 : 40;
+        updateLab2();
+      });
+      l2BtnMath.addEventListener('click', () => {
+        l2State = { circlePx: 40, diamondPx: 40 };
+        updateLab2();
+      });
+      l2BtnOptical.addEventListener('click', () => {
+        l2State = { circlePx: 44, diamondPx: 46 };
+        updateLab2();
+      });
+
+      /* =======================================================================
+         LAB 03: CONCENTRIC BORDER RADIUS & NEGATIVE CLAMPING EDGE CASE
+      ======================================================================== */
+      const l3OuterSlider = document.getElementById('l3-outer-slider');
+      const l3PadSlider = document.getElementById('l3-pad-slider');
+      const l3InnerSlider = document.getElementById('l3-inner-slider');
+      const l3OuterVal = document.getElementById('l3-outer-val');
+      const l3PadVal = document.getElementById('l3-pad-val');
+      const l3InnerVal = document.getElementById('l3-inner-val');
+      const l3OuterCard = document.getElementById('l3-outer-card');
+      const l3InnerBox = document.getElementById('l3-inner-box');
+      const l3CardSubtitle = document.getElementById('l3-card-subtitle');
+      const l3DiagPill = document.getElementById('l3-diag-pill');
+      const l3Status = document.getElementById('l3-status');
+      const l3Code = document.getElementById('l3-code');
+      const l3LoupeCanvas = document.getElementById('l3-loupe-canvas');
+      const l3BtnEqual = document.getElementById('l3-btn-equal');
+      const l3BtnConcentric = document.getElementById('l3-btn-concentric');
+      const l3BtnNegative = document.getElementById('l3-btn-negative');
+
+      function drawCornerLoupe(outerR, pad, innerR, idealInnerR) {
+        const ctx = l3LoupeCanvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        l3LoupeCanvas.width = 84 * dpr;
+        l3LoupeCanvas.height = 84 * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, 0, 84, 84);
+
+        // Subtle grid
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 84; i += 14) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, 84);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(84, i);
+          ctx.stroke();
+        }
+
+        const scale = 1.65;
+        const ox = 10;
+        const oy = 10;
+        const rOut = outerR * scale;
+        const p = pad * scale;
+        const rIn = innerR * scale;
+        const rIdeal = idealInnerR * scale;
+
+        function strokeTopLeftArc(x0, y0, r, color, dashed) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = dashed ? 1.5 : 2.5;
+          if (dashed) ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(x0, 84);
+          if (r <= 0.5) {
+            ctx.lineTo(x0, y0);
+          } else {
+            ctx.lineTo(x0, y0 + r);
+            ctx.arcTo(x0, y0, x0 + r, y0, r);
+          }
+          ctx.lineTo(84, y0);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Outer Arc (Blue)
+        strokeTopLeftArc(ox, oy, rOut, '#2563EB', false);
+        // Ideal Concentric Inner Arc (Rose dashed)
+        strokeTopLeftArc(ox + p, oy + p, rIdeal, '#E11D48', true);
+        // Actual Inner Arc (Emerald)
+        strokeTopLeftArc(ox + p, oy + p, rIn, '#059669', false);
+
+        // Outer Arc Center Crosshair (+)
+        if (showGuides && rOut > 2) {
+          const cx = ox + rOut;
+          const cy = oy + rOut;
+          ctx.strokeStyle = '#2563EB';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(cx - 4, cy);
+          ctx.lineTo(cx + 4, cy);
+          ctx.moveTo(cx, cy - 4);
+          ctx.lineTo(cx, cy + 4);
+          ctx.stroke();
+        }
+      }
+
+      function updateLab3(activePreset) {
+        const outerR = parseInt(l3OuterSlider.value, 10);
+        const pad = parseInt(l3PadSlider.value, 10);
+        const innerR = parseInt(l3InnerSlider.value, 10);
+
+        l3OuterVal.textContent = `${outerR}px`;
+        l3PadVal.textContent = `${pad}px`;
+        l3InnerVal.textContent = `${innerR}px`;
+
+        l3OuterCard.style.padding = `${pad}px`;
+        l3OuterCard.style.borderRadius = `${outerR}px`;
+        l3InnerBox.style.borderRadius = `${innerR}px`;
+        l3CardSubtitle.textContent = `Outer ${outerR}px · Pad ${pad}px · Inner ${innerR}px`;
+
+        const rawDiff = outerR - pad;
+        const clampedIdeal = Math.max(0, rawDiff);
+        const isConcentric = innerR === clampedIdeal;
+
+        // Corner diagonal thickness approximation
+        const diagGap = isConcentric
+          ? pad.toFixed(1)
+          : (pad * Math.SQRT2 - (innerR - clampedIdeal) * (Math.SQRT2 - 1)).toFixed(1);
+
+        l3DiagPill.textContent = `Edge Gap: ${pad}px · Corner Gap: ${Math.max(0, diagGap)}px`;
+
+        [l3BtnEqual, l3BtnConcentric, l3BtnNegative].forEach((b) => (b.className = 'preset-btn'));
+        if (activePreset === 'equal') l3BtnEqual.classList.add('active-rose');
+        else if (activePreset === 'concentric') l3BtnConcentric.classList.add('active-emerald');
+        else if (activePreset === 'negative') l3BtnNegative.classList.add('active-amber');
+
+        if (rawDiff < 0 && innerR === 0) {
+          l3Status.textContent = `Negative Edge Case (${outerR} − ${pad} = ${rawDiff}px → Clamped 0px)`;
+          l3Status.className = 'status-pill pill-amber mono';
+        } else if (isConcentric) {
+          l3Status.textContent = `Concentric Match (${outerR} − ${pad} = ${innerR}px)`;
+          l3Status.className = 'status-pill pill-emerald mono';
+        } else {
+          l3Status.textContent = `Non-Concentric (${outerR}px / ${innerR}px) · Uneven Corner Gap`;
+          l3Status.className = 'status-pill pill-rose mono';
+        }
+
+        l3Code.textContent = `.card {\n  --outer-radius: ${outerR}px;\n  --padding: ${pad}px;\n  border-radius: var(--outer-radius);\n  padding: var(--padding);\n}\n.card-inner {\n  /* Clamps ${rawDiff}px safely to ${clampedIdeal}px */\n  border-radius: max(0px, calc(var(--outer-radius) - var(--padding)));\n}`;
+
+        drawCornerLoupe(outerR, pad, innerR, clampedIdeal);
+      }
+
+      l3OuterSlider.addEventListener('input', () => updateLab3(null));
+      l3PadSlider.addEventListener('input', () => updateLab3(null));
+      l3InnerSlider.addEventListener('input', () => updateLab3(null));
+
+      l3BtnEqual.addEventListener('click', () => {
+        l3OuterSlider.value = 16;
+        l3PadSlider.value = 16;
+        l3InnerSlider.value = 16;
+        updateLab3('equal');
+      });
+      l3BtnConcentric.addEventListener('click', () => {
+        l3OuterSlider.value = 24;
+        l3PadSlider.value = 8;
+        l3InnerSlider.value = 16;
+        updateLab3('concentric');
+      });
+      l3BtnNegative.addEventListener('click', () => {
+        l3OuterSlider.value = 16;
+        l3PadSlider.value = 24;
+        l3InnerSlider.value = 0;
+        updateLab3('negative');
+      });
+
+      /* =======================================================================
+         LAB 04: TYPOGRAPHY OVERSHOOT (H, O, S, A)
+      ======================================================================== */
+      const l4Wrap = document.getElementById('l4-wrap');
+      const l4Canvas = document.getElementById('l4-canvas');
+      const l4OverSlider = document.getElementById('l4-over-slider');
+      const l4ZoomSlider = document.getElementById('l4-zoom-slider');
+      const l4OverVal = document.getElementById('l4-over-val');
+      const l4ZoomVal = document.getElementById('l4-zoom-val');
+      const l4Status = document.getElementById('l4-status');
+      const l4BtnFlat = document.getElementById('l4-btn-flat');
+      const l4BtnOptical = document.getElementById('l4-btn-optical');
+
+      let l4State = { overshootPct: 0.0, zoomPct: 220 };
+
+      function renderLab4() {
+        const { ctx, w, h } = initCanvas(l4Canvas, l4Wrap);
+
+        // Base cap height scaled by zoom slider
+        const baseCapPx = Math.min(180, (l4State.zoomPct / 220) * (w < 500 ? 105 : 145));
+        const overshootPx = (l4State.overshootPct / 100) * baseCapPx;
+        const fontUnits = Math.round((l4State.overshootPct / 100) * 700);
+
+        const capTopY = h / 2 - baseCapPx / 2;
+        const baseBotY = h / 2 + baseCapPx / 2;
+
+        // Horizontal Laser Guides (Cap Height & Baseline)
+        if (showGuides) {
+          ctx.save();
+          ctx.strokeStyle = '#E11D48';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 4]);
+
+          // Cap Height Line
+          ctx.beginPath();
+          ctx.moveTo(24, capTopY);
+          ctx.lineTo(w - 24, capTopY);
+          ctx.stroke();
+
+          // Baseline
+          ctx.beginPath();
+          ctx.moveTo(24, baseBotY);
+          ctx.lineTo(w - 24, baseBotY);
+          ctx.stroke();
+
+          // Overshoot Highlight Bands
+          if (overshootPx > 0.5) {
+            ctx.fillStyle = 'rgba(5, 150, 105, 0.16)';
+            ctx.fillRect(24, capTopY - overshootPx, w - 48, overshootPx);
+            ctx.fillRect(24, baseBotY, w - 48, overshootPx);
+          }
+
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#E11D48';
+          ctx.textAlign = 'left';
+          ctx.fillText(`Cap Height (700u)`, 28, capTopY - 6);
+          ctx.fillText(`Baseline (0u)`, 28, baseBotY + 14);
+
+          if (fontUnits > 0) {
+            ctx.fillStyle = '#059669';
+            ctx.textAlign = 'right';
+            ctx.fillText(`+${fontUnits}u Overshoot`, w - 28, capTopY - 6);
+            ctx.fillText(`-${fontUnits}u Overshoot`, w - 28, baseBotY + 14);
+          }
+          ctx.restore();
+        }
+
+        // Draw Vector Glyphs "H O S A" with exact geometric control
+        const glyphW = baseCapPx * 0.72;
+        const gap = baseCapPx * 0.18;
+        const totalW = glyphW * 4 + gap * 3;
+        const startX = (w - totalW) / 2;
+        const stroke = baseCapPx * 0.155;
+
+        // 1. Glyph 'H' (Flat top & bottom at exact Cap Height & Baseline)
+        ctx.fillStyle = '#0F172A';
+        const hx = startX;
+        ctx.fillRect(hx, capTopY, stroke, baseCapPx);
+        ctx.fillRect(hx + glyphW - stroke, capTopY, stroke, baseCapPx);
+        ctx.fillRect(hx, capTopY + baseCapPx * 0.43, glyphW, stroke * 0.9);
+
+        // 2. Glyph 'O' (Extends by overshootPx top & bottom)
+        const ox = startX + glyphW + gap + glyphW / 2;
+        const oy = (capTopY + baseBotY) / 2;
+        const rx = glyphW * 0.52;
+        const ry = baseCapPx / 2 + overshootPx;
+        ctx.save();
+        ctx.strokeStyle = '#2563EB';
+        ctx.lineWidth = stroke;
+        ctx.beginPath();
+        ctx.ellipse(ox, oy, rx - stroke / 2, ry - stroke / 2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Glyph 'S' (Rendered as precision geometric S-curve with top/bottom overshoot)
+        const sx = startX + (glyphW + gap) * 2;
+        const sTop = capTopY - overshootPx + stroke / 2;
+        const sBot = baseBotY + overshootPx - stroke / 2;
+        const sMid = (sTop + sBot) / 2;
+        ctx.save();
+        ctx.strokeStyle = '#2563EB';
+        ctx.lineWidth = stroke;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ctx.moveTo(sx + glyphW * 0.88, sTop + (sBot - sTop) * 0.16);
+        ctx.bezierCurveTo(
+          sx + glyphW * 0.85, sTop - stroke * 0.25,
+          sx + glyphW * 0.12, sTop - stroke * 0.25,
+          sx + glyphW * 0.14, sTop + (sBot - sTop) * 0.24
+        );
+        ctx.bezierCurveTo(
+          sx + glyphW * 0.16, sMid - stroke * 0.1,
+          sx + glyphW * 0.88, sMid + stroke * 0.05,
+          sx + glyphW * 0.88, sBot - (sBot - sTop) * 0.24
+        );
+        ctx.bezierCurveTo(
+          sx + glyphW * 0.88, sBot + stroke * 0.25,
+          sx + glyphW * 0.12, sBot + stroke * 0.25,
+          sx + glyphW * 0.10, sBot - (sBot - sTop) * 0.16
+        );
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Glyph 'A' (Pointed Apex overshoots Cap Height by overshootPx)
+        const ax = startX + (glyphW + gap) * 3;
+        const apexTop = capTopY - overshootPx;
+        ctx.save();
+        ctx.fillStyle = '#059669';
+        // Left & Right Diagonal Legs
+        ctx.beginPath();
+        ctx.moveTo(ax + glyphW / 2 - stroke * 0.55, apexTop);
+        ctx.lineTo(ax + glyphW / 2 + stroke * 0.55, apexTop);
+        ctx.lineTo(ax + glyphW, baseBotY);
+        ctx.lineTo(ax + glyphW - stroke * 1.05, baseBotY);
+        ctx.lineTo(ax + glyphW / 2, apexTop + stroke * 1.5);
+        ctx.lineTo(ax + stroke * 1.05, baseBotY);
+        ctx.lineTo(ax, baseBotY);
+        ctx.closePath();
+        ctx.fill();
+        // Crossbar
+        ctx.fillRect(ax + glyphW * 0.22, capTopY + baseCapPx * 0.62, glyphW * 0.56, stroke * 0.85);
+        ctx.restore();
+      }
+
+      function updateLab4() {
+        l4State.overshootPct = parseFloat(l4OverSlider.value);
+        l4State.zoomPct = parseInt(l4ZoomSlider.value, 10);
+        const units = Math.round((l4State.overshootPct / 100) * 700);
+
+        l4OverVal.textContent = `${l4State.overshootPct.toFixed(1)}% (${units} units)`;
+        l4ZoomVal.textContent = `${l4State.zoomPct}%`;
+
+        if (l4State.overshootPct >= 2.0 && l4State.overshootPct <= 3.0) {
+          l4Status.textContent = `Optical Overshoot (${l4State.overshootPct.toFixed(1)}% · ±${units}u) · Visually Equal`;
+          l4Status.className = 'status-pill pill-emerald mono';
+          l4BtnOptical.className = 'preset-btn active-emerald';
+          l4BtnFlat.className = 'preset-btn';
+        } else if (l4State.overshootPct === 0) {
+          l4Status.textContent = '0% Overshoot · Round & Pointed Glyphs Look Short';
+          l4Status.className = 'status-pill pill-rose mono';
+          l4BtnFlat.className = 'preset-btn active-rose';
+          l4BtnOptical.className = 'preset-btn';
+        } else {
+          l4Status.textContent = `Custom Overshoot (${l4State.overshootPct.toFixed(1)}% · ±${units}u)`;
+          l4Status.className = 'status-pill pill-blue mono';
+          l4BtnFlat.className = 'preset-btn';
+          l4BtnOptical.className = 'preset-btn';
+        }
+        renderLab4();
+      }
+
+      l4OverSlider.addEventListener('input', updateLab4);
+      l4ZoomSlider.addEventListener('input', updateLab4);
+      l4BtnFlat.addEventListener('click', () => {
+        l4OverSlider.value = 0.0;
+        updateLab4();
+      });
+      l4BtnOptical.addEventListener('click', () => {
+        l4OverSlider.value = 2.5;
+        updateLab4();
+      });
+
+      /* =======================================================================
+         LAB 05: OPTICAL MARGIN ALIGNMENT (SIDEBEARING & HANGING PUNCTUATION)
+      ======================================================================== */
+      const l5H1Slider = document.getElementById('l5-h1-slider');
+      const l5H1Val = document.getElementById('l5-h1-val');
+      const l5H1Wrap = document.getElementById('l5-h1-wrap');
+      const l5Quote = document.getElementById('l5-quote');
+      const l5QuoteModeLabel = document.getElementById('l5-quote-mode-label');
+      const l5Status = document.getElementById('l5-status');
+      const l5Code = document.getElementById('l5-code');
+      const l5QNone = document.getElementById('l5-q-none');
+      const l5QHanging = document.getElementById('l5-q-hanging');
+      const l5QFallback = document.getElementById('l5-q-fallback');
+
+      let l5State = { h1Em: 0.0, quoteMode: 'none' };
+
+      function updateLab5() {
+        const pullPx64 = (l5State.h1Em * 64).toFixed(1);
+        l5H1Wrap.style.marginLeft = `${l5State.h1Em}em`;
+        l5H1Val.textContent = `${l5State.h1Em.toFixed(3)}em (${pullPx64}px @ 64px)`;
+
+        [l5QNone, l5QHanging, l5QFallback].forEach((b) => (b.className = 'preset-btn'));
+
+        if (l5State.quoteMode === 'none') {
+          l5QNone.classList.add('active-rose');
+          l5Quote.style.hangingPunctuation = 'none';
+          l5Quote.style.textIndent = '0em';
+          l5QuoteModeLabel.textContent = 'None (Indented)';
+          l5QuoteModeLabel.style.color = 'var(--rose-math)';
+        } else if (l5State.quoteMode === 'hanging') {
+          l5QHanging.classList.add('active-emerald');
+          l5Quote.style.hangingPunctuation = 'first';
+          l5Quote.style.textIndent = '-0.45em'; // Visual simulation for Chromium preview
+          l5QuoteModeLabel.textContent = 'hanging-punctuation: first';
+          l5QuoteModeLabel.style.color = 'var(--emerald-opt)';
+        } else {
+          l5QFallback.classList.add('active-blue');
+          l5Quote.style.hangingPunctuation = 'none';
+          l5Quote.style.textIndent = '-0.45em';
+          l5QuoteModeLabel.textContent = 'text-indent: -0.45em (Cross-Browser)';
+          l5QuoteModeLabel.style.color = 'var(--blue-primary)';
+        }
+
+        const headingAligned = l5State.h1Em <= -0.04 && l5State.h1Em >= -0.06;
+        const quoteAligned = l5State.quoteMode !== 'none';
+
+        if (headingAligned && quoteAligned) {
+          l5Status.textContent = 'Optically Aligned · Razor-Sharp Vertical Ink Edge';
+          l5Status.className = 'status-pill pill-emerald mono';
+        } else if (l5State.h1Em === 0 && !quoteAligned) {
+          l5Status.textContent = 'Strict margin-left: 0 · Jagged Left Ink Edge';
+          l5Status.className = 'status-pill pill-rose mono';
+        } else {
+          l5Status.textContent = `Partial Optical Pull (${l5State.h1Em.toFixed(2)}em)`;
+          l5Status.className = 'status-pill pill-blue mono';
+        }
+
+        const quoteCss =
+          l5State.quoteMode === 'none'
+            ? `blockquote {\n  hanging-punctuation: none;\n}`
+            : l5State.quoteMode === 'hanging'
+            ? `blockquote {\n  hanging-punctuation: first;\n}`
+            : `@supports not (hanging-punctuation: first) {\n  blockquote { text-indent: -0.45em; }\n}`;
+
+        l5Code.textContent = `.display-heading {\n  margin-left: ${l5State.h1Em.toFixed(3)}em;\n}\n${quoteCss}`;
+      }
+
+      l5H1Slider.addEventListener('input', (e) => {
+        l5State.h1Em = parseFloat(e.target.value);
+        updateLab5();
+      });
+      l5QNone.addEventListener('click', () => {
+        l5State.quoteMode = 'none';
+        updateLab5();
+      });
+      l5QHanging.addEventListener('click', () => {
+        l5State.quoteMode = 'hanging';
+        if (l5State.h1Em === 0) {
+          l5State.h1Em = -0.05;
+          l5H1Slider.value = -0.05;
+        }
+        updateLab5();
+      });
+      l5QFallback.addEventListener('click', () => {
+        l5State.quoteMode = 'fallback';
+        if (l5State.h1Em === 0) {
+          l5State.h1Em = -0.05;
+          l5H1Slider.value = -0.05;
+        }
+        updateLab5();
+      });
+
+      /* =======================================================================
+         LAB 06: VERTICAL TEXT CENTERING (LINE-HEIGHT, CAP HEIGHT & DESCENDERS)
+      ======================================================================== */
+      const l6CaseUpper = document.getElementById('l6-case-upper');
+      const l6CaseMixed = document.getElementById('l6-case-mixed');
+      const l6FixMath = document.getElementById('l6-fix-math');
+      const l6FixNudge = document.getElementById('l6-fix-nudge');
+      const l6FixTrim = document.getElementById('l6-fix-trim');
+      const l6LhSlider = document.getElementById('l6-lh-slider');
+      const l6LhVal = document.getElementById('l6-lh-val');
+      const l6LhBadge = document.getElementById('l6-lh-badge');
+      const l6BtnText = document.getElementById('l6-btn-text');
+      const l6LabelStr = document.getElementById('l6-label-str');
+      const l6DescenderShade = document.getElementById('l6-descender-shade');
+      const l6Status = document.getElementById('l6-status');
+      const l6Code = document.getElementById('l6-code');
+
+      let l6State = { isMixed: false, fixMode: 'math', lineHeight: 1.4 };
+
+      function updateLab6() {
+        l6State.lineHeight = parseFloat(l6LhSlider.value);
+        l6LhVal.textContent = l6State.lineHeight.toFixed(2);
+        l6LhBadge.textContent = `line-height: ${l6State.lineHeight.toFixed(2)}`;
+
+        l6LabelStr.textContent = l6State.isMixed ? 'Get started yp' : 'GET STARTED';
+        l6BtnText.style.textTransform = l6State.isMixed ? 'none' : 'uppercase';
+
+        // Adjust descender shade height proportionally inside line-height box
+        const descPct = Math.round((0.24 / l6State.lineHeight) * 100);
+        const halfLeadPct = Math.max(0, Math.round(((l6State.lineHeight - 1.0) / (2 * l6State.lineHeight)) * 100));
+
+        [l6FixMath, l6FixNudge, l6FixTrim].forEach((b) => (b.className = 'preset-btn'));
+
+        if (l6State.fixMode === 'trim') {
+          l6FixTrim.classList.add('active-emerald');
+          l6BtnText.style.lineHeight = '1';
+          l6BtnText.style.transform = 'translateY(0.03em)';
+          l6DescenderShade.style.display = 'none';
+          l6Status.textContent = 'text-box: trim-both cap alphabetic · True Glyph Bounds';
+          l6Status.className = 'status-pill pill-emerald mono';
+          l6Code.textContent = `.cta-button {\n  display: inline-flex;\n  align-items: center;\n}\n.cta-button span {\n  text-box: trim-both cap alphabetic;\n}`;
+        } else if (l6State.fixMode === 'nudge') {
+          l6FixNudge.classList.add('active-emerald');
+          l6BtnText.style.lineHeight = l6State.lineHeight.toFixed(2);
+          l6BtnText.style.transform = 'translateY(0.06em)';
+          l6DescenderShade.style.display = 'block';
+          l6DescenderShade.style.bottom = `${halfLeadPct}%`;
+          l6DescenderShade.style.height = `${descPct}%`;
+          l6DescenderShade.style.background = l6State.isMixed
+            ? 'rgba(5, 150, 105, 0.25)'
+            : 'rgba(225, 29, 72, 0.42)';
+          l6Status.textContent = 'CSS Nudge (translateY(0.06em)) · Optically Centered';
+          l6Status.className = 'status-pill pill-emerald mono';
+          l6Code.textContent = `.cta-button {\n  display: inline-flex;\n  align-items: center;\n  line-height: ${l6State.lineHeight.toFixed(2)};\n}\n.cta-button span {\n  transform: translateY(0.06em);\n}`;
+        } else {
+          l6FixMath.classList.add('active-rose');
+          l6BtnText.style.lineHeight = l6State.lineHeight.toFixed(2);
+          l6BtnText.style.transform = 'translateY(0em)';
+          l6DescenderShade.style.display = 'block';
+          l6DescenderShade.style.bottom = `${halfLeadPct}%`;
+          l6DescenderShade.style.height = `${descPct}%`;
+          l6DescenderShade.style.background = l6State.isMixed
+            ? 'rgba(5, 150, 105, 0.25)'
+            : 'rgba(225, 29, 72, 0.42)';
+          l6Status.textContent = l6State.isMixed
+            ? 'Mixed Case · Descender Space Occupied by "y" & "p"'
+            : 'Flex Math Center · All-Caps Looks Pushed Up';
+          l6Status.className = l6State.isMixed
+            ? 'status-pill pill-emerald mono'
+            : 'status-pill pill-rose mono';
+          l6Code.textContent = `.cta-button {\n  display: inline-flex;\n  align-items: center;\n  line-height: ${l6State.lineHeight.toFixed(2)};\n}\n/* Unused descender pocket pushes ALL-CAPS upward */`;
+        }
+      }
+
+      l6CaseUpper.addEventListener('click', () => {
+        l6State.isMixed = false;
+        l6CaseUpper.className = 'preset-btn active-blue';
+        l6CaseMixed.className = 'preset-btn';
+        updateLab6();
+      });
+      l6CaseMixed.addEventListener('click', () => {
+        l6State.isMixed = true;
+        l6CaseMixed.className = 'preset-btn active-blue';
+        l6CaseUpper.className = 'preset-btn';
+        updateLab6();
+      });
+      l6FixMath.addEventListener('click', () => {
+        l6State.fixMode = 'math';
+        updateLab6();
+      });
+      l6FixNudge.addEventListener('click', () => {
+        l6State.fixMode = 'nudge';
+        updateLab6();
+      });
+      l6FixTrim.addEventListener('click', () => {
+        l6State.fixMode = 'trim';
+        updateLab6();
+      });
+      l6LhSlider.addEventListener('input', updateLab6);
+
+      /* =======================================================================
+         LAB 07: SQUIRCLES (CONTINUOUS G2 CORNERS) VS CSS BORDER-RADIUS (G1)
+      ======================================================================== */
+      const l7Wrap = document.getElementById('l7-wrap');
+      const l7Canvas = document.getElementById('l7-canvas');
+      const l7ExpSlider = document.getElementById('l7-exp-slider');
+      const l7ExpVal = document.getElementById('l7-exp-val');
+      const l7Status = document.getElementById('l7-status');
+      const l7Code = document.getElementById('l7-code');
+      const l7ShadowClipped = document.getElementById('l7-shadow-clipped');
+      const l7ShadowWrapper = document.getElementById('l7-shadow-wrapper');
+
+      let l7State = { exp: 4.2, wrapperShadow: true };
+
+      function drawSquircle(ctx, cx, cy, half, n) {
+        ctx.beginPath();
+        const steps = 160;
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * Math.PI * 2;
+          const ct = Math.cos(t);
+          const st = Math.sin(t);
+          const x = cx + half * Math.sign(ct) * Math.pow(Math.abs(ct), 2 / n);
+          const y = cy + half * Math.sign(st) * Math.pow(Math.abs(st), 2 / n);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      function renderLab7() {
+        const { ctx, w, h } = initCanvas(l7Canvas, l7Wrap);
+        const isNarrow = w < 520;
+        const cx = isNarrow ? w * 0.5 : w * 0.33;
+        const cy = isNarrow ? h * 0.35 : h * 0.52;
+        const size = isNarrow ? 136 : 176;
+        const half = size / 2;
+        const cssR = size * 0.28;
+
+        // 1. Apple Squircle with optional wrapper drop-shadow
+        ctx.save();
+        if (l7State.wrapperShadow) {
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+          ctx.shadowBlur = 22;
+          ctx.shadowOffsetY = 10;
+        }
+        drawSquircle(ctx, cx, cy, half, l7State.exp);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#059669';
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Standard CSS border-radius overlay (Dashed Crimson)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx - half + cssR, cy - half);
+        ctx.lineTo(cx + half - cssR, cy - half);
+        ctx.arcTo(cx + half, cy - half, cx + half, cy - half + cssR, cssR);
+        ctx.lineTo(cx + half, cy + half - cssR);
+        ctx.arcTo(cx + half, cy + half, cx + half - cssR, cy + half, cssR);
+        ctx.lineTo(cx - half + cssR, cy + half);
+        ctx.arcTo(cx - half, cy + half, cx - half, cy + half - cssR, cssR);
+        ctx.lineTo(cx - half, cy - half + cssR);
+        ctx.arcTo(cx - half, cy - half, cx - half + cssR, cy - half, cssR);
+        ctx.closePath();
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#E11D48';
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Tangent Point Marker
+        if (showGuides) {
+          const tx = cx - half + cssR;
+          const ty = cy - half;
+          ctx.save();
+          ctx.fillStyle = '#E11D48';
+          ctx.beginPath();
+          ctx.arc(tx, ty, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#E11D48';
+          ctx.textAlign = 'left';
+          ctx.fillText('G1 Tangent Jump (0 → 1/R)', Math.max(12, tx - 30), ty - 12);
+
+          ctx.fillStyle = '#059669';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Squircle n=${l7State.exp.toFixed(1)} (G2 Smooth)`, cx, cy + half + 20);
+          ctx.restore();
+        }
+
+        // 4. Curvature Acceleration Graph (Right side on desktop, bottom on mobile)
+        const gx = isNarrow ? 20 : w * 0.62;
+        const gy = isNarrow ? h * 0.66 : h * 0.22;
+        const gw = isNarrow ? w - 40 : w * 0.34;
+        const gh = isNarrow ? h * 0.28 : h * 0.56;
+
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(gx, gy, gw, gh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#0F172A';
+        ctx.textAlign = 'left';
+        ctx.fillText('Curvature Acceleration (k)', gx + 10, gy + 16);
+
+        const pL = gx + 12;
+        const pR = gx + gw - 12;
+        const pT = gy + 28;
+        const pB = gy + gh - 22;
+        const pW = pR - pL;
+        const pH = pB - pT;
+
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.beginPath();
+        ctx.moveTo(pL, pB);
+        ctx.lineTo(pR, pB);
+        ctx.stroke();
+
+        // G1 Step Function (Crimson)
+        ctx.strokeStyle = '#E11D48';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pL, pB);
+        ctx.lineTo(pL + pW * 0.26, pB);
+        ctx.lineTo(pL + pW * 0.26, pT + pH * 0.3);
+        ctx.lineTo(pL + pW * 0.74, pT + pH * 0.3);
+        ctx.lineTo(pL + pW * 0.74, pB);
+        ctx.lineTo(pR, pB);
+        ctx.stroke();
+
+        // G2 Smooth Bell Ramp (Emerald)
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 50; i++) {
+          const u = i / 50;
+          const c = (u - 0.5) * 2;
+          const sharpness = Math.max(1.4, l7State.exp * 0.8);
+          const bell = Math.exp(-Math.pow(Math.abs(c) * 1.65, sharpness));
+          const px = pL + u * pW;
+          const py = pB - bell * pH * 0.85;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#E11D48';
+        ctx.fillText('CSS G1 Jump', pL, gy + gh - 6);
+        ctx.fillStyle = '#059669';
+        ctx.textAlign = 'right';
+        ctx.fillText('Squircle G2 Ramp', pR, gy + gh - 6);
+        ctx.restore();
+      }
+
+      function updateLab7() {
+        l7State.exp = parseFloat(l7ExpSlider.value);
+        l7ExpVal.textContent =
+          Math.abs(l7State.exp - 2.0) < 0.05
+            ? 'n = 2.0 (Pure Circle)'
+            : `n = ${l7State.exp.toFixed(1)} (iOS Squircle)`;
+
+        if (Math.abs(l7State.exp - 2.0) < 0.05) {
+          l7Status.textContent = 'n = 2.0 · Matches Circular Arc (G1)';
+          l7Status.className = 'status-pill pill-rose mono';
+        } else {
+          l7Status.textContent = `Superellipse n = ${l7State.exp.toFixed(1)} · Smooth G2 Curvature Ramp`;
+          l7Status.className = 'status-pill pill-emerald mono';
+        }
+
+        l7Code.textContent = l7State.wrapperShadow
+          ? `.squircle-wrapper {\n  filter: drop-shadow(0 12px 20px rgba(15, 23, 42, 0.18));\n}\n.squircle-card {\n  clip-path: url(#ios-squircle); /* G2 continuous */\n}`
+          : `.squircle-card {\n  clip-path: url(#ios-squircle);\n  box-shadow: 0 12px 20px rgba(0,0,0,0.2); /* WARNING: Clipped! */\n}`;
+        renderLab7();
+      }
+
+      l7ExpSlider.addEventListener('input', updateLab7);
+      l7ShadowClipped.addEventListener('click', () => {
+        l7State.wrapperShadow = false;
+        l7ShadowClipped.className = 'preset-btn active-amber';
+        l7ShadowWrapper.className = 'preset-btn';
+        updateLab7();
+      });
+      l7ShadowWrapper.addEventListener('click', () => {
+        l7State.wrapperShadow = true;
+        l7ShadowWrapper.className = 'preset-btn active-emerald';
+        l7ShadowClipped.className = 'preset-btn';
+        updateLab7();
+      });
+
+      /* =======================================================================
+         LAB 08: HORIZONTAL VS VERTICAL STROKE THICKNESS (+ AND H ILLUSION)
+      ======================================================================== */
+      const l8Wrap = document.getElementById('l8-wrap');
+      const l8Canvas = document.getElementById('l8-canvas');
+      const l8Slider = document.getElementById('l8-slider');
+      const l8StrokeVal = document.getElementById('l8-stroke-val');
+      const l8Status = document.getElementById('l8-status');
+      const l8Code = document.getElementById('l8-code');
+      const l8BtnMath = document.getElementById('l8-btn-math');
+      const l8BtnOptical = document.getElementById('l8-btn-optical');
+
+      let l8State = { horizPx: 10.0 };
+
+      function renderLab8() {
+        const { ctx, w, h } = initCanvas(l8Canvas, l8Wrap);
+        const zoom = w < 500 ? 3.2 : 4.2;
+        const vThick = 10.0 * zoom;
+        const hThick = l8State.horizPx * zoom;
+
+        const cy = h * 0.5;
+        const plusX = w * 0.28;
+        const hX = w * 0.72;
+
+        // 1. Plus Icon (+)
+        const arm = 42 * zoom;
+        ctx.fillStyle = '#2563EB';
+        ctx.fillRect(plusX - vThick / 2, cy - arm / 2, vThick, arm);
+
+        ctx.fillStyle = l8State.horizPx <= 9.3 ? '#059669' : '#E11D48';
+        ctx.globalAlpha = 0.88;
+        ctx.fillRect(plusX - arm / 2, cy - hThick / 2, arm, hThick);
+        ctx.globalAlpha = 1;
+
+        // 2. Capital 'H'
+        const hH = 44 * zoom;
+        const hW = 36 * zoom;
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(hX - hW / 2, cy - hH / 2, vThick, hH);
+        ctx.fillRect(hX + hW / 2 - vThick, cy - hH / 2, vThick, hH);
+
+        ctx.fillStyle = l8State.horizPx <= 9.3 ? '#059669' : '#E11D48';
+        ctx.fillRect(hX - hW / 2 + vThick, cy - hThick / 2, hW - vThick * 2, hThick);
+
+        // Dashed Caliper Measurements
+        if (showGuides) {
+          ctx.save();
+          ctx.strokeStyle = '#2563EB';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([3, 3]);
+
+          // Vertical stem caliper on '+'
+          const topY = cy - arm / 2 - 12;
+          ctx.beginPath();
+          ctx.moveTo(plusX - vThick / 2, topY - 5);
+          ctx.lineTo(plusX - vThick / 2, topY + 5);
+          ctx.moveTo(plusX + vThick / 2, topY - 5);
+          ctx.lineTo(plusX + vThick / 2, topY + 5);
+          ctx.moveTo(plusX - vThick / 2, topY);
+          ctx.lineTo(plusX + vThick / 2, topY);
+          ctx.stroke();
+
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#2563EB';
+          ctx.textAlign = 'center';
+          ctx.fillText('V: 10.0px', plusX, topY - 8);
+
+          // Horizontal bar caliper on '+'
+          const rightX = plusX + arm / 2 + 12;
+          ctx.strokeStyle = l8State.horizPx <= 9.3 ? '#059669' : '#E11D48';
+          ctx.beginPath();
+          ctx.moveTo(rightX - 5, cy - hThick / 2);
+          ctx.lineTo(rightX + 5, cy - hThick / 2);
+          ctx.moveTo(rightX - 5, cy + hThick / 2);
+          ctx.lineTo(rightX + 5, cy + hThick / 2);
+          ctx.moveTo(rightX, cy - hThick / 2);
+          ctx.lineTo(rightX, cy + hThick / 2);
+          ctx.stroke();
+
+          ctx.fillStyle = l8State.horizPx <= 9.3 ? '#059669' : '#E11D48';
+          ctx.textAlign = 'left';
+          ctx.fillText(`H: ${l8State.horizPx.toFixed(1)}px`, rightX + 8, cy + 3);
+          ctx.restore();
+        }
+
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#475569';
+        ctx.textAlign = 'center';
+        ctx.fillText('Plus Icon (+) · 4x Zoom', plusX, h - 16);
+        ctx.fillText('Glyph (H) · 4x Zoom', hX, h - 16);
+      }
+
+      function updateLab8() {
+        l8State.horizPx = parseFloat(l8Slider.value);
+        const thinPct = Math.round(((10.0 - l8State.horizPx) / 10.0) * 100);
+        l8StrokeVal.textContent = `${l8State.horizPx.toFixed(1)}px (-${thinPct}% thinning)`;
+
+        if (l8State.horizPx >= 8.9 && l8State.horizPx <= 9.2) {
+          l8Status.textContent = `Optical Balance (10.0px / ${l8State.horizPx.toFixed(1)}px · -${thinPct}%)`;
+          l8Status.className = 'status-pill pill-emerald mono';
+          l8BtnOptical.className = 'preset-btn active-emerald';
+          l8BtnMath.className = 'preset-btn';
+        } else if (l8State.horizPx === 10.0) {
+          l8Status.textContent = 'Equal Math (10.0px / 10.0px) · Crossbar Looks Thicker';
+          l8Status.className = 'status-pill pill-rose mono';
+          l8BtnMath.className = 'preset-btn active-rose';
+          l8BtnOptical.className = 'preset-btn';
+        } else {
+          l8Status.textContent = `Custom Stroke Ratio (10.0px / ${l8State.horizPx.toFixed(1)}px)`;
+          l8Status.className = 'status-pill pill-blue mono';
+          l8BtnMath.className = 'preset-btn';
+          l8BtnOptical.className = 'preset-btn';
+        }
+
+        l8Code.textContent = `.plus-icon-vertical   { width: 10px; }\n.plus-icon-horizontal { height: ${l8State.horizPx.toFixed(1)}px; } /* -${thinPct}% thinning */`;
+        renderLab8();
+      }
+
+      l8Slider.addEventListener('input', updateLab8);
+      l8BtnMath.addEventListener('click', () => {
+        l8Slider.value = 10.0;
+        updateLab8();
+      });
+      l8BtnOptical.addEventListener('click', () => {
+        l8Slider.value = 9.0;
+        updateLab8();
+      });
+
+      /* =======================================================================
+         9. INTERACTIVE PRE-SHIP CHECKLIST
+      ======================================================================== */
+      const auditChecks = document.querySelectorAll('.audit-check');
+      const scoreBadge = document.getElementById('checklist-score-badge');
+
+      function updateChecklist() {
+        let count = 0;
+        auditChecks.forEach((cb) => {
+          const row = cb.closest('.check-item');
+          if (cb.checked) {
+            count++;
+            row.classList.add('checked');
+          } else {
+            row.classList.remove('checked');
+          }
+        });
+        scoreBadge.textContent = `Readiness Score: ${count} / 5 Checked`;
+        scoreBadge.className =
+          count === 5 ? 'status-pill pill-emerald mono' : 'status-pill pill-blue mono';
+      }
+
+      auditChecks.forEach((cb) => cb.addEventListener('change', updateChecklist));
+
+      /* =======================================================================
+         RESET ALL LABS & WINDOW RESIZE HANDLER
+      ======================================================================== */
+      function renderAllCanvases() {
+        drawCornerLoupe(
+          parseInt(l3OuterSlider.value, 10),
+          parseInt(l3PadSlider.value, 10),
+          parseInt(l3InnerSlider.value, 10),
+          Math.max(0, parseInt(l3OuterSlider.value, 10) - parseInt(l3PadSlider.value, 10))
+        );
+        renderLab4();
+        renderLab7();
+        renderLab8();
+      }
+
+      document.getElementById('reset-all-btn').addEventListener('click', () => {
+        l1State = { offsetEm: 0.0, btnSize: 96, svgBaked: false };
+        l1OffsetSlider.value = 0.0;
+        l1SizeSlider.value = 96;
+        updateLab1();
+
+        l2State = { circlePx: 40, diamondPx: 40 };
+        l2Slider.value = 40;
+        updateLab2();
+
+        l3OuterSlider.value = 16;
+        l3PadSlider.value = 16;
+        l3InnerSlider.value = 16;
+        updateLab3('equal');
+
+        l4OverSlider.value = 0.0;
+        l4ZoomSlider.value = 220;
+        updateLab4();
+
+        l5State = { h1Em: 0.0, quoteMode: 'none' };
+        l5H1Slider.value = 0.0;
+        updateLab5();
+
+        l6State = { isMixed: false, fixMode: 'math', lineHeight: 1.4 };
+        l6LhSlider.value = 1.4;
+        l6CaseUpper.className = 'preset-btn active-blue';
+        l6CaseMixed.className = 'preset-btn';
+        updateLab6();
+
+        l7State = { exp: 4.2, wrapperShadow: true };
+        l7ExpSlider.value = 4.2;
+        l7ShadowWrapper.className = 'preset-btn active-emerald';
+        l7ShadowClipped.className = 'preset-btn';
+        updateLab7();
+
+        l8Slider.value = 10.0;
+        updateLab8();
+
+        auditChecks.forEach((cb) => (cb.checked = false));
+        updateChecklist();
+      });
+
+      window.addEventListener('resize', renderAllCanvases);
+
+      window.onload = function () {
+        updateLab1();
+        updateLab2();
+        updateLab3('equal');
+        updateLab4();
+        updateLab5();
+        updateLab6();
+        updateLab7();
+        updateLab8();
+        updateChecklist();
+      };
+    });
+  </script>
+</body>
+</html>
